@@ -4,7 +4,7 @@
 
 ## Use the atlas
 
-1. In **Library**, press `/` to search by object or quantity. [250 g](https://metric.synaptogenesis.dev/#library?q=250%20g) ranks the closest masses first. Open a card, then select a measurement to find nearby values. **Peek imperial** reveals customary equivalents. **Back to metric** hides them.
+1. In **Library**, press `/` to search by object or quantity. [250 g](https://metric.synaptogenesis.dev/#library?q=250%20g) ranks the closest masses first. Open a card, then select a measurement to find nearby values. **Peek imperial** reveals customary equivalents. **Back to metric** hides them. The footer opens an **Imperial cheat sheet** with US customary equivalents and a conversion field.
 2. Open [Compare](https://metric.synaptogenesis.dev/#compare), choose two objects and switch between **Side by side** and **Overlay**. Use **Top view** for footprints. Drag to rotate and scroll to zoom when WebGL is available. The 2D fallback supports front and top views. Printer models represent nominal build space. Check orientation, excluded areas, brims and supports in the slicer.
 3. For a physical outline, choose **Actual size**. Match a card edge or ruler to the marks, then check the 10 mm line with a ruler. Recalibrate after changing displays or zoom. Use the numbers for fine tolerances.
 4. In [Compare time](https://metric.synaptogenesis.dev/#time), enter a duration such as `10 µs` and choose a reference interval. In [Practice](https://metric.synaptogenesis.dev/#practice), estimate before revealing the answer. The session score counts guesses within 15%.
@@ -75,6 +75,7 @@ Copy the JSON, choose **Create file on GitHub**, paste into a new `profiles/<uni
 ## Verify, deploy and recover
 
 1. With Node.js 24 run `npm ci`, `npm test` and `npm run build`. [Catalog tests](tests/catalog.test.js) check schema and selected calculations. Use `npm run preview` to verify direct links, search, sources, calculations, metric-first display and comparison. Check phone and desktop widths, keyboard controls and local save after reload with synthetic data.
+   With the preview server running, run `npx playwright install chromium` once or set `BROWSER_CHANNEL=chrome` for installed Chrome. Then use `node tests/browser.js http://127.0.0.1:4173/` with your preview URL. The test uses a temporary browser profile and synthetic values. It previews the PR link without submitting anything.
 2. Review the diff and open a pull request. [Check and publish](.github/workflows/pages.yml) runs checks on pull requests. A push to `main` builds `dist/` and deploys it through GitHub Pages. A manual run on `main` also publishes.
 3. In [Actions](https://github.com/rpembry/metric-atlas/actions/workflows/pages.yml), match the commit to both the check and publish jobs. Verify the changed content on the [live HTTPS site](https://metric.synaptogenesis.dev/) in a fresh session. Check the direct link and its image. Record the commit, run URL and verified result.
 4. For a failed run, inspect its first failing step and reproduce locally. For stale content, compare the deployed commit with `main` and check Pages settings, the custom domain and cached assets before retrying. To undo a bad release, revert the offending change in a new pull request, run checks, merge and verify the restored page. Reverting cannot erase prior public copies.
