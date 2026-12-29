@@ -1,0 +1,553 @@
+// Dimensions are millimetres in catalog order (width, depth, height).
+// The scene uses Three.js coordinates (width along X, vertical along Y).
+import * as T from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+
+const teal = '#117e77'
+const metal = '#c5c9ca'
+const tau = 2 * Math.PI
+
+function texture(w, h, draw, color = true) {
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  draw(canvas.getContext('2d'))
+  const map = new T.CanvasTexture(canvas)
+  if (color) map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  return map
+}
+
+function layout(items, mode) {
+  const span = Math.max(...items.flatMap(i => i.dims))
+  const unit = 10 ** Math.floor(Math.log10(span / 5))
+  const step = unit * [1, 2, 2.5, 5, 10].find(k => k * unit >= span / 5)
+  const separate = items.length === 2 && mode === 'beside'
+  const gap = separate ? span * .09 + (items[0].dims[1] + items[1].dims[1]) * .2 : 0
+  const centers = separate ? [-(items[1].dims[0] + gap) / 2, (items[0].dims[0] + gap) / 2] : items.map(() => 0)
+  const width = Math.max(...items.map((it, i) => Math.abs(centers[i]) * 2 + it.dims[0]))
+  const height = Math.max(...items.map(i => i.dims[2]))
+  const depth = Math.max(...items.map(i => i.dims[1]))
+  return { centers, width, depth, height, span, step }
+}
+
+// Compute seams in 3D to avoid pinching them near the poles of the UV map.
+function ballSurface(id) {
+  const basketball = id === 'basketball'
+  const tennis = id === 'tennis-ball'
+  const w = 1024, h = w / 2
+  const map = texture(w, h, ctx => {
+    const img = ctx.createImageData(w, h)
+    for (let v = 0; v < h; ++v) {
+      const theta = Math.PI * (v + .5) / h
+      const y = Math.cos(theta), r = Math.sin(theta)
+      for (let u = 0; u < w; ++u) {
+        const phi = tau * (u + .5) / w
+        const x = -r * Math.cos(phi), z = r * Math.sin(phi)
+        const curve = y - .64 * (x*x - z*z)
+        let rgb
+        if (basketball) {
+          const distance = Math.min(Math.abs(x), Math.abs(y), Math.abs(Math.abs(x) - (.87 - .49*z*z)))
+          rgb = distance < .023 ? [39, 30, 25] : [209, 89, 34]
+        } else if (tennis) {
+          rgb = Math.abs(curve) < .055 ? [255, 255, 234] : [197, 216, 50]
+        } else {
+          const stitch = Math.sin(42 * phi + 11 * Math.abs(curve)) > .2
+          rgb = Math.abs(curve) < .012 || (Math.abs(curve) < .104 && stitch) ?
+            [180, 48, 36] : [242, 236, 223]
+        }
+        const n = (Math.random() - .5) * (tennis ? 48 : 22)
+        const p = (v * w + u) * 4
+        for (let c = 0; c < 3; c++) img.data[p + c] = rgb[c] + n
+        img.data[p + 3] = 255
+      }
+    }
+    ctx.putImageData(img, 0, 0)
+  })
+  const bumpMap = texture(256, 256, ctx => {
+    for (let y = 0; y < 256; y += 8) {
+      for (let x = -4; x < 260; x += 8) {
+        const cx = x + (y % 16 ? 4 : 0)
+        const g = ctx.createRadialGradient(cx, y+4, 0, cx, y+4, 4)
+        g.addColorStop(0, '#fff')
+        g.addColorStop(1, '#000')
+        ctx.fillStyle = g
+        ctx.fillRect(cx-4, y, 8, 8)
+      }
+    }
+  }, false)
+  bumpMap.wrapS = bumpMap.wrapT = T.RepeatWrapping
+  bumpMap.repeat.set(14, 7)
+  return { map, bumpMap, bumpScale: basketball ? .06 : .014 }
+}
+
+// Model in a 1 × 1 × 1 bounding box with its base on y=0. All ornament
+// stays within that box. Build volumes describe empty space, not chassis.
+function model(item) {
+  const group = new T.Group()
+  const { id, dims: [w, d, h], shape } = item
+  const color = item.color || teal
+  function add(geometry, tint, x, y, z, options = {}) {
+    const material = new T.MeshStandardMaterial({ color: tint, roughness: .55, ...options })
+    const obj = new T.Mesh(geometry, material)
+    obj.position.set(x, y, z)
+    group.add(obj)
+    return obj
+  }
+  function box(tint, a, b, c, x=0, y=.5, z=0, radius=0) {
+    return add(radius ? new RoundedBoxGeometry(a,b,c,3,radius) : new T.BoxGeometry(a,b,c), tint, x,y,z)
+  }
+  function cylinder(tint, r, height, y, x=0, z=0, segments=64) {
+    return add(new T.CylinderGeometry(r,r,height,segments),tint,x,y,z)
+  }
+  function turn(tint, profile) {
+    return add(new T.LatheGeometry(profile.map(([r,y]) => new T.Vector2(r,y)), 80), tint, 0,0,0,
+      { side: T.DoubleSide, roughness: .38 })
+  }
+
+  if (shape === 'printer') {
+    const volume = box(color, 1,1,1)
+    Object.assign(volume.material, { transparent:true, opacity:.055, depthWrite:false })
+    const edges = new T.LineSegments(new T.EdgesGeometry(volume.geometry), new T.LineBasicMaterial({ color }))
+    edges.position.y = .5
+    group.add(edges)
+    box('#454e52',1,.028,1,0,-.019,0,.006)
+    box('#adb6b5',.99,.007,.99,0,-.004,0)
+    const spacing = 10 ** Math.floor(Math.log10(Math.max(w,d)/10))
+    for (let i=0; i*spacing<=Math.max(w,d); i++) {
+      const length = i % 5 === 0 ? .04 : .018
+      const mark = i*spacing
+      if (mark<=w) box('#f8faf8',.003,length*.55,.001,mark/w-.5,-.006-length*.275,.5)
+      if (mark<=d) box('#f8faf8',.001,length*.55,.003,.5,-.006-length*.275,mark/d-.5)
+    }
+  } else if (['basketball','tennis-ball','baseball'].includes(id)) {
+    const ball = add(new T.SphereGeometry(.5,96,64), '#ffffff',0,.5,0, ballSurface(id))
+    ball.rotation.set(-.18,.19,-.19)
+  } else if (id === 'credit-card') {
+    const path = new T.Shape()
+    const a = .5, b = .5 * d/w, r = .037
+    path.moveTo(-a+r,-b)
+    path.lineTo(a-r,-b).quadraticCurveTo(a,-b,a,-b+r)
+    path.lineTo(a,b-r).quadraticCurveTo(a,b,a-r,b)
+    path.lineTo(-a+r,b).quadraticCurveTo(-a,b,-a,b-r)
+    path.lineTo(-a,-b+r).quadraticCurveTo(-a,-b,-a+r,-b)
+    const card = new T.ExtrudeGeometry(path,{depth:1,bevelEnabled:false})
+    card.rotateX(-Math.PI/2).scale(1,1,w/d)
+    const face = texture(512, 320, ctx => {
+      ctx.fillStyle = color
+      ctx.fillRect(0,0,512,320)
+      ctx.fillStyle = '#dcbc70'
+      ctx.beginPath()
+      ctx.roundRect(55,128,76,62,9)
+      ctx.fill()
+      ctx.lineWidth = 2
+      ctx.strokeStyle = '#9d793a'
+      ctx.beginPath()
+      for (const x of [80,106]) { ctx.moveTo(x,128); ctx.lineTo(x,190) }
+      for (const y of [148,169]) {
+        ctx.moveTo(55,y); ctx.lineTo(80,y)
+        ctx.moveTo(106,y); ctx.lineTo(131,y)
+      }
+      ctx.stroke()
+    })
+    face.repeat.set(1, w/d)
+    face.offset.set(.5,.5)
+    add(card,'#fff',0,0,0,{map:face})
+  } else if (id === 'pcb' || shape === 'board') {
+    box(color,1,1,1,0,.5,0,.025)
+    if (id === 'pcb') {
+      for (const side of [-1,1]) {
+        for(let i=-6; i<=6; i++) {
+          cylinder('#d1ac5f',.017,.01,1, i*.07, side*.423,16)
+          cylinder('#303b37',.01,.01,1.01, i*.07, side*.423,16)
+          box('#72ad90',.006,.01,.19, i*.07,1,side*.30)
+        }
+        for (let i=-4; i<=4; i++) {
+          box('#debb6d',.017,.01,.13,i*.043,1,side*.175)
+        }
+      }
+      box('#26332f',.42,.01,.31,0,1.02,0,.005)
+    }
+  } else if (id === 'aa-battery') {
+    cylinder(metal,.49,.963,.4815)
+    cylinder('#313839',.5,.65,.348)
+    cylinder('#cf7f3b',.5,.24,.793)
+    cylinder(metal,.16,.037,.9815)
+    for (const [a,b] of [[.15,.012],[.04,.045]]) box('#fff5dc',a,b,.002,0,.815,.501)
+  } else if (id === 'soda-can') {
+    turn(color,[[0,0],[.43,0],[.5,.06],[.5,.91],[.44,.976],[0,.976]])
+    cylinder(metal,.45,.014,.983)
+    cylinder('#95999b',.415,.006,.993)
+    box('#dfe3e4',.15,.004,.31,0,.998,.03,.002)
+  } else if (id === 'water-bottle') {
+    turn('#b6e0e6',[[0,.01],[.4,0],[.498,.04],[.498,.7],[.48,.78],[.22,.89],[.21,.93],[0,.93]])
+    cylinder('#4594ac',.5,.337,.44)
+    cylinder('#2c709f',.25,.075,.9625)
+  } else if (id === 'filament') {
+    cylinder('#292b2d',.5,.065,.0325)
+    cylinder('#292b2d',.5,.065,.9675)
+    cylinder('#464a4b',.445,.87,.5)
+    for (let i=0; i<24; i++) cylinder('#383b3d',.447,.012,.08+i*.036)
+    cylinder('#101111',.14,.003,1)
+    cylinder('#1a1b1c',.11,.003,1.003)
+  } else if (id === 'mug') {
+    // The catalog specifies the body diameter excluding the handle.
+    turn(color,[[0,.005],[.425,0],[.48,.04],[.5,1],[.454,1],[.436,.082],[0,.08]])
+  } else if (id === 'pencil') {
+    cylinder(color,.5,.786,.485,0,0,6)
+    cylinder('#c56c68',.456,.05,.025)
+    cylinder(metal,.49,.06,.08)
+    add(new T.CylinderGeometry(.08,.45,.098,32),'#e3bc88',0,.927,0)
+    add(new T.ConeGeometry(.08,.024,24),'#2f3535',0,.988,0)
+  } else if (id === 'usb-c') {
+    // Cross-section is a stadium with round ends, extruded in depth.
+    const shape = new T.Shape()
+    const r = h/(w*2)
+    shape.absarc(.5-r,0,r,-Math.PI/2,Math.PI/2,false)
+    shape.absarc(-.5+r,0,r,Math.PI/2,Math.PI*1.5,false)
+    const port = new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false})
+    port.scale(1,w/h,1)
+    add(port,metal,0,.5,-.5)
+    add(port.clone().scale(.95,.83,.005),'#242a2a',0,.5,.496)
+    box('#495054',.66,.17,.005,0,.5,.5)
+    for(let i=-5; i<=5; i++) box('#c09e56',.025,.07,.005,i*.055,.57,.503)
+  } else if (id === 'apple') {
+    turn(color,[[0,.069],[.245,.005],[.336,.063],[.433,.262],[.5,.57],[.48,.736],[.409,.86],[.302,.911],[.19,.9],[0,.79]])
+    cylinder('#695333',.024,.212,.891).rotation.z = -.22
+  } else if (id === 'dice') {
+    box(color,1,1,1,0,.5,0,.09)
+    const dots = [[],[[0,0]],[[-1,-1],[1,1]],[[0,0],[1,1],[-1,-1]],
+      [[-1,-1],[1,1],[-1,1],[1,-1]]]
+    dots.push([...dots[4], [0,0]], [...dots[4], [-1,0],[1,0]])
+    for (const [i,face] of [3,4,1,6,2,5].entries()) {
+      const up = new T.Vector3().setComponent(Math.floor(i/2), i%2 ? -1 : 1)
+      const turn = new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),up)
+      for (const [u,v] of dots[face]) {
+        const pos = new T.Vector3(u*.263,.501,v*.263).applyQuaternion(turn)
+        cylinder('#fff7ed',.075,.001,.5).applyQuaternion(turn).position.set(pos.x,pos.y+.5,pos.z)
+      }
+    }
+  } else if (id === 'pin-header') {
+    const pitch = item.measures.find(m=>m.label==='Pin pitch').value
+    const count = Math.round(w/pitch)
+    for(let i=0; i<count; i++) {
+      const x = (i+.5)/count-.5
+      box(color,1/count,.22,1,x,.38,0,.022)
+      box('#c5a364',.25/count,1,.25,x,.5,0,.005)
+    }
+  } else if (id === 'resistor') {
+    // Axial body only. Read from the red end towards the gold tolerance band.
+    turn(color,[[0,0],[.39,0],[.49,.038],[.49,.155],[.44,.22],[.44,.78],
+      [.49,.845],[.49,.962],[.39,1],[0,1]])
+    cylinder('#b31f1c',.5,.07,.898)
+    cylinder('#62367e',.45,.07,.675)
+    cylinder('#171922',.45,.07,.48)
+    cylinder('#be9635',.5,.07,.102)
+  } else if (id === 'penny') {
+    cylinder(color,.5,.94,.47)
+    cylinder('#a65d3b',.46,.06,.97)
+  } else if (id === 'hanging-mass') {
+    turn(color,[[0,0],[.48,0],[.5,.025],[.5,.845],[.48,.865],[.16,.865],
+      [.16,.923],[.22,.938],[.22,.99],[.2,1],[0,1]])
+  } else if (id === 'wrench') {
+    box(color,.782,.73,.42,0,.5,0,.08)
+    const head = new T.Shape()
+    head.absarc(0,0,.5,-Math.PI*.8,Math.PI*.8,false)
+    head.lineTo(.10,.294)
+    head.lineTo(.10,-.294)
+    head.closePath()
+    const jaw = new T.ExtrudeGeometry(head,{depth:1,bevelEnabled:false})
+    jaw.rotateX(-Math.PI/2).scale(d/w,1,1)
+    add(jaw,color,-.44,0,0)
+    const ring = new T.Shape()
+    ring.absarc(0,0,.425,0,tau,false)
+    const opening = new T.Path()
+    opening.absarc(0,0,.282,0,tau,true)
+    ring.holes.push(opening)
+    const end = new T.ExtrudeGeometry(ring,{depth:1,bevelEnabled:false,curveSegments:32})
+    end.rotateX(-Math.PI/2).scale(d/w,1,1)
+    add(end,color,.44,0,0)
+  } else if (shape === 'sphere') {
+    add(new T.SphereGeometry(.5,72,48),color,0,.5,0)
+  } else if (shape === 'cylinder') {
+    cylinder(color,.5,1,.5)
+  } else {
+    box(color,1,1,1,0,.5,0,id === 'brick' ? .022 : .006)
+  }
+  group.scale.set(w,h,d)
+  return group
+}
+
+function gridPlane({step, span, width}) {
+  // A single transparent map keeps the grid aligned as the camera rotates.
+  const side = Math.ceil((width + span*1.3) / (2*step)) * 2 * step
+  const map = texture(1536,1536,ctx => {
+    ctx.translate(768,768)
+    const px = 1536/side
+    const spacing = step*px
+    for (let i=0; i<=side/step*2.5; i++) {
+      const offset = i * spacing/5
+      ctx.lineWidth = i%5 ? 1 : 2.4
+      ctx.strokeStyle = i%5 ? '#e3e7e4' : '#ccdad5'
+      for (const sign of [1,-1]) {
+        ctx.beginPath()
+        ctx.moveTo(offset*sign,-768)
+        ctx.lineTo(offset*sign,768)
+        ctx.moveTo(-768,offset*sign)
+        ctx.lineTo(768,offset*sign)
+        ctx.stroke()
+      }
+    }
+    const fade = ctx.createRadialGradient(0,0,330,0,0,762)
+    fade.addColorStop(0,'#fff')
+    fade.addColorStop(1,'#ffffff00')
+    ctx.globalCompositeOperation = 'destination-in'
+    ctx.fillStyle = fade
+    ctx.fillRect(-768,-768,1536,1536)
+  })
+  const plane = new T.Mesh(new T.PlaneGeometry(side,side),
+    new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+  plane.rotation.x = -Math.PI/2
+  plane.position.y = -.001 * span
+  plane.renderOrder = -2
+  return plane
+}
+
+function contactShadow({shape, dims:[w,d]}, offset) {
+  const ball = shape === 'sphere'
+  const map = texture(256,256,ctx => {
+    ctx.filter = ball ? 'blur(22px)' : 'blur(9px)'
+    ctx.fillStyle = ball ? '#424437a0' : '#42443748'
+    ctx.beginPath()
+    if (shape === 'box' || shape === 'board' || shape === 'printer') ctx.rect(32,32,192,192)
+    else ctx.arc(128,128,ball ? 42 : 90,0,tau)
+    ctx.fill()
+  })
+  const plane = new T.Mesh(new T.PlaneGeometry(w*1.4,d*1.4),
+    new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+  plane.rotation.x = -Math.PI/2
+  plane.renderOrder = -1
+  plane.position.set(offset,-.0001 * w,0)
+  return plane
+}
+
+function sizeObserver(el, canvas, draw) {
+  const resize = () => draw(Math.max(1,el.clientWidth),Math.max(1,el.clientHeight))
+  const observer = new ResizeObserver(resize)
+  observer.observe(el)
+  el.append(canvas)
+  resize()
+  return () => { observer.disconnect(); canvas.remove() }
+}
+
+// Orthographic projection preserves one pixel-to-mm ratio everywhere in
+// the viewing plane. Keep a readable scale bar even at a low camera angle.
+function scaleBar(canvas) {
+  const frame = document.createElement('div')
+  frame.style.cssText = 'position:relative;width:100%;height:100%'
+  const label = document.createElement('div')
+  label.style.cssText = 'position:absolute;bottom:12px;left:14px;padding:4px 6px;pointer-events:none;'+
+    'background:#f6f6f2d9;color:#11736b;font:600 12px/1.3 system-ui;text-align:center'
+  const bar = document.createElement('div')
+  bar.style.cssText = 'box-sizing:border-box;height:6px;border:2px solid;border-top:0;margin:0 auto'
+  const text = document.createTextNode('')
+  label.append(text,bar)
+  frame.append(canvas,label)
+  let previous
+  function update(pxPerMM) {
+    if (pxPerMM === previous) return
+    previous = pxPerMM
+    const unit = 10 ** Math.floor(Math.log10(90/pxPerMM))
+    const value = unit * [10,5,2.5,2,1].find(k=>k*unit*pxPerMM<=90.0001)
+    text.nodeValue = +value.toPrecision(6)+' mm'
+    bar.style.width = value * pxPerMM+'px'
+  }
+  return {frame,update}
+}
+
+// No GPU required. Retain exact relative dimensions and both orthographic
+// views in browsers which block WebGL or cannot allocate another context.
+function planView(el, canvas, items, grid, mode) {
+  const {width,centers,depth,height,step} = grid
+  const ctx = canvas.getContext('2d')
+  let top = false
+  function draw(w=el.clientWidth,h=el.clientHeight) {
+    const scale = Math.min(w*.82/width, h*.68/(top ? depth : height))
+    const ratio = Math.min(2,window.devicePixelRatio || 1)
+    canvas.width = w*ratio
+    canvas.height = h*ratio
+    ctx.scale(ratio,ratio)
+    ctx.fillStyle = '#f6f6f2'
+    ctx.fillRect(0,0,w,h)
+    const mid = h*.46
+    const baseline = mid+(top ? depth : height)*scale/2
+    ctx.lineWidth = 1
+    ctx.strokeStyle = '#d8e1dc'
+    const spacing = step * scale
+    // Skip over subpixel ticks in edge-on views.
+    const pitch = spacing*Math.max(1,Math.ceil(8/spacing))
+    for (let x=w/2%pitch;x<w;x+=pitch) {
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke()
+    }
+    for (let y=baseline%pitch;y<h;y+=pitch) {
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke()
+    }
+    items.forEach((item,i) => {
+      const x = w/2+scale*centers[i]
+      const a = item.dims[0]*scale, b = item.dims[top ? 1 : 2]*scale
+      const y = top ? mid : baseline-b/2
+      ctx.beginPath()
+      const round = item.shape === 'sphere' || (top && item.shape === 'cylinder')
+      if (round) ctx.ellipse(x,y,a/2,b/2,0,0,tau)
+      else ctx.rect(x-a/2,y-b/2,a,b)
+      ctx.fillStyle = ctx.strokeStyle = item.shape==='printer' ? teal : item.color || teal
+      ctx.lineWidth = 2
+      ctx.globalAlpha = item.shape === 'printer' ? .07 : mode==='overlay' ? .47 : .86
+      ctx.fill()
+      ctx.globalAlpha = 1
+      ctx.stroke()
+    })
+    ctx.fillStyle = ctx.strokeStyle = teal
+    ctx.font = '600 13px system-ui'
+    ctx.textAlign = 'center'
+    const count = Math.max(1,Math.ceil(56/spacing))
+    const length = spacing*count
+    const lineY = baseline+14
+    if (length < w*.9) {
+      ctx.beginPath()
+      for(const dir of [-1,1]) {
+        const x = w/2 + dir*length/2
+        ctx.moveTo(x,lineY-4)
+        ctx.lineTo(x,lineY+4)
+        ctx.moveTo(x,lineY)
+        ctx.lineTo(w/2,lineY)
+      }
+      ctx.stroke()
+      ctx.fillText(+(step*count).toPrecision(6)+' mm',w/2,lineY+18)
+    }
+    ctx.textAlign = 'left'
+    ctx.fillText(top ? 'Top view · 2D' : 'Front view · 2D',12,20)
+  }
+  const dispose = sizeObserver(el, canvas, draw)
+  return { webgl:false, step, dispose, reset(){top=false;draw()}, top(){top=true;draw()} }
+}
+
+export function mountScene(element,items,mode='beside') {
+  const grid = layout(items, mode)
+  const {span, height, centers, step} = grid
+  const canvas = document.createElement('canvas')
+  canvas.style.cssText = 'display:block;width:100%;height:100%;cursor:grab'
+  canvas.setAttribute('role','img')
+  canvas.setAttribute('aria-label',items.map(item=>item.name || item.id).join(' and ')+' shown to scale')
+  const gl = canvas.getContext('webgl2',{antialias:true,alpha:false})
+  if (!gl) return planView(element, canvas, items, grid, mode)
+  const renderer = new T.WebGLRenderer({canvas, context:gl, antialias:true})
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio || 1))
+  const scene = new T.Scene()
+  scene.background = new T.Color('#f6f6f2')
+  const camera = new T.OrthographicCamera(-1,1,1,-1,.001*span,20*span)
+  const key = new T.DirectionalLight('#fff9ef',2.2)
+  key.position.set(-4,7,4)
+  const rim = new T.DirectionalLight('#f1faff',1.05)
+  rim.position.set(2,3,-4)
+  scene.add(new T.HemisphereLight('#f8fcff','#e2d9ca',1.85), key, rim, gridPlane(grid))
+  const ghost = mode === 'overlay' && items.length>1 && !items.some(i=>i.shape==='printer')
+  const size = i => Math.max(...i.dims)
+  const translucent = size(items[0]) > size(items.at(-1)) ? 0 : 1
+  items.forEach((item,i)=>{
+    const obj = model(item)
+    obj.position.x = centers[i]
+    if (ghost && i===translucent) {
+      obj.traverse(mesh=>{
+        if (!mesh.material) return
+        Object.assign(mesh.material,{transparent:true,opacity:.34,depthWrite:false})
+      })
+    }
+    scene.add(obj,contactShadow(item,centers[i]))
+  })
+
+  const controls = new OrbitControls(camera,canvas)
+  controls.zoomToCursor = true
+  controls.minZoom = .25
+  controls.maxZoom = 15
+  controls.maxPolarAngle = Math.PI/2-.005
+  const scale = scaleBar(canvas)
+  let width
+  const render = () => {
+    if (!width) return
+    renderer.render(scene,camera)
+    scale.update(width * camera.zoom / (camera.right-camera.left))
+  }
+  let topView = false
+  function sizeCamera(w,h) {
+    const aspect = w/h
+    const a = topView ? 0 : .36, e = topView ? Math.PI/2 : .47
+    // Fit the projected extents of both bounding boxes, preserving a common
+    // scale even when one object is much smaller than the other.
+    const across = grid.width*Math.cos(a)+grid.depth*Math.sin(a)
+    const tall = grid.height*Math.cos(e) +
+      (grid.depth*Math.cos(a)+grid.width*Math.sin(a))*Math.sin(e)
+    const half = Math.max(across*1.15/aspect, tall + span*.39) / 2
+    camera.left = -half*aspect
+    camera.right = half*aspect
+    camera.top = half
+    camera.bottom = -half
+    camera.updateProjectionMatrix()
+  }
+  function view(top) {
+    topView = top
+    controls.target.set(0,height/2,0)
+    camera.zoom = 1
+    camera.position.setFromSphericalCoords(span*5, top ? .00001 : Math.PI/2-.47,top ? 0 : .36)
+      .add(controls.target)
+    sizeCamera(Math.max(element.clientWidth,1),Math.max(element.clientHeight,1))
+    controls.update()
+    render()
+  }
+  view(false)
+  canvas.tabIndex = 0
+  canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+
+    '. Use arrow keys to rotate, plus and minus to zoom, and 0 to reset.')
+  function onKey(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return
+    switch (event.key) {
+      case 'ArrowLeft': controls.rotateLeft(.15); break
+      case 'ArrowRight': controls.rotateLeft(-.15); break
+      case 'ArrowUp': controls.rotateUp(.15); break
+      case 'ArrowDown': controls.rotateUp(-.15); break
+      case '+': case '=': controls.dollyIn(.85); break
+      case '-': controls.dollyOut(.85); break
+      case '0': view(false); break
+      default: return
+    }
+    event.preventDefault()
+  }
+  canvas.addEventListener('keydown',onKey)
+  controls.addEventListener('change',render)
+  const unmount = sizeObserver(element,scale.frame,(w,h)=>{
+    width = w
+    renderer.setSize(w,h,false)
+    sizeCamera(w,h)
+    render()
+  })
+  return {
+    webgl:true, step,
+    reset(){view(false)},
+    top(){view(true)},
+    dispose(){
+      canvas.removeEventListener('keydown',onKey)
+      controls.removeEventListener('change',render)
+      controls.dispose()
+      unmount()
+      scene.traverse(obj=>{
+        obj.geometry?.dispose()
+        obj.material?.map?.dispose()
+        obj.material?.bumpMap?.dispose()
+        obj.material?.dispose()
+      })
+      renderer.dispose()
+      renderer.forceContextLoss()
+    }
+  }
+}

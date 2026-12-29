@@ -1,0 +1,771 @@
+[
+  {
+    "id": "basketball",
+    "name": "Basketball",
+    "category": "Sports",
+    "description": "An inflated size 7 ball nearly spans a 256 mm printer bed. Its curved sides leave plenty of room in the corners.",
+    "dims": [242, 242, 242],
+    "shape": "sphere",
+    "color": "#d76628",
+    "measures": [
+      { "label": "Diameter", "value": 242, "unit": "mm" },
+      { "label": "Mass", "value": 600, "unit": "g" },
+      { "label": "Outer volume", "value": 7.41, "unit": "L" },
+      { "label": "Circumference", "value": 760, "unit": "mm" },
+      { "label": "Surface area", "value": 1839, "unit": "cm²" }
+    ],
+    "source": {
+      "title": "FIBA · Basketball Equipment, table 1",
+      "url": "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-official-basketball-rules-and-basketball-equipment.pdf#page=12"
+    },
+    "note": "FIBA allows 750–770 mm around and 580–620 g. Using the midpoint circumference of 760 mm gives a diameter of 241.92 mm. The area and volume use the unrounded diameter of an ideal sphere, including the shell in its outer volume."
+  },
+  {
+    "id": "credit-card",
+    "name": "Credit card",
+    "category": "Everyday",
+    "description": "A standard wallet card makes a handy ruler. Use its long edge to calibrate your screen.",
+    "dims": [85.6, 53.98, 0.76],
+    "shape": "box",
+    "color": "#148b84",
+    "measures": [
+      { "label": "Width", "value": 85.6, "unit": "mm" },
+      { "label": "Height", "value": 53.98, "unit": "mm" },
+      { "label": "Thickness", "value": 0.76, "unit": "mm" },
+      { "label": "Bounding area", "value": 46.21, "unit": "cm²" }
+    ],
+    "source": {
+      "title": "ISO/IEC 7810 · ID-1 nominal dimensions",
+      "url": "https://cdn.standards.iteh.ai/samples/14715/55016efea5e8416a9c5477ce7a8e8a48/ISO-IEC-7810-1995.pdf#page=5"
+    },
+    "note": "The area multiplies the two long face dimensions and ignores the rounded corners. Raised lettering can add thickness."
+  },
+  {
+    "id": "aa-battery",
+    "name": "AA battery",
+    "category": "Electronics",
+    "description": "Line up four alkaline cells end to end. They fall just short of the narrow edge of an A4 sheet.",
+    "dims": [14.5, 14.5, 50.5],
+    "shape": "cylinder",
+    "color": "#ce9036",
+    "measures": [
+      { "label": "Length", "value": 50.5, "unit": "mm" },
+      { "label": "Diameter", "value": 14.5, "unit": "mm" },
+      { "label": "Mass", "value": 23, "unit": "g" },
+      { "label": "Nominal voltage", "value": 1.5, "unit": "V" }
+    ],
+    "source": {
+      "title": "Energizer · E91 alkaline AA datasheet",
+      "url": "https://data.energizer.com/pdfs/E91NA0426.pdf#page=1"
+    },
+    "note": "The model uses maximum outer dimensions and typical mass for the E91. Cells with other chemistries can have different masses and voltages."
+  },
+  {
+    "id": "tennis-ball",
+    "name": "Tennis ball",
+    "category": "Sports",
+    "description": "Two tennis balls on a scale still weigh less than one baseball. The third tips the balance.",
+    "dims": [67, 67, 67],
+    "shape": "sphere",
+    "color": "#bac934",
+    "measures": [
+      { "label": "Diameter", "value": 67, "unit": "mm" },
+      { "label": "Mass", "value": 57.7, "unit": "g" },
+      { "label": "Outer volume", "value": 157.5, "unit": "mL" },
+      { "label": "Circumference", "value": 21.05, "unit": "cm" }
+    ],
+    "source": {
+      "title": "ITF · Rules of Tennis, appendix I",
+      "url": "https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf#page=22"
+    },
+    "note": "The type 2 ball ranges from 65.4 to 68.6 mm and 56.0 to 59.4 g. The model uses the midpoints and treats the ball as a sphere."
+  },
+  {
+    "id": "mug",
+    "name": "Coffee mug",
+    "category": "Everyday",
+    "description": "Pour a full mug, then lift it. Depending on the ceramic, the cup itself can weigh as much as the drink.",
+    "dims": [84, 84, 95],
+    "shape": "cylinder",
+    "color": "#3975aa",
+    "measures": [
+      { "label": "Capacity", "value": 300, "unit": "mL" },
+      { "label": "Body diameter", "value": 84, "unit": "mm" },
+      { "label": "Height", "value": 95, "unit": "mm" },
+      { "label": "Empty mass", "value": 300, "unit": "g" },
+      { "label": "Filled with water", "value": 600, "unit": "g" }
+    ],
+    "source": {
+      "title": "Example · ceramic mug",
+      "url": null
+    },
+    "note": "Illustrative dimensions and empty mass. The handle sits outside the modeled cylinder. The filled mass assumes 300 mL of water at roughly 1 g per mL."
+  },
+  {
+    "id": "pcb",
+    "name": "Circuit board",
+    "category": "Electronics",
+    "description": "Center this board over a credit card. A sliver of the card still shows on all four sides.",
+    "dims": [80, 50, 1.6],
+    "shape": "board",
+    "color": "#207d58",
+    "measures": [
+      { "label": "Width", "value": 80, "unit": "mm" },
+      { "label": "Depth", "value": 50, "unit": "mm" },
+      { "label": "Thickness", "value": 1.6, "unit": "mm" },
+      { "label": "Face area", "value": 40, "unit": "cm²" },
+      { "label": "Solid volume", "value": 6.4, "unit": "cm³" }
+    ],
+    "source": {
+      "title": "Example · rectangular PCB design",
+      "url": null
+    },
+    "note": "The dimensions describe the bare board. Multiplying its footprint by thickness gives the solid volume before drilling. The components in the illustration need additional clearance."
+  },
+  {
+    "id": "apple",
+    "name": "Apple",
+    "category": "Nature",
+    "description": "A medium apple gives you a familiar heft for a small kitchen scale. Five put you within reach of a kilogram.",
+    "dims": [76.2, 76.2, 76.2],
+    "shape": "sphere",
+    "color": "#c64334",
+    "measures": [
+      { "label": "Mass", "value": 182, "unit": "g" },
+      { "label": "Diameter", "value": 76.2, "unit": "mm" }
+    ],
+    "source": {
+      "title": "USDA · Medium apple, raw with skin",
+      "url": "https://www.ers.usda.gov/media/8547/tb-1927.pdf#page=73"
+    },
+    "note": "The USDA serving estimate and nominal diameter stand in for a medium apple. Variety, shape and the core change what a whole apple weighs."
+  },
+  {
+    "id": "baseball",
+    "name": "Baseball",
+    "category": "Sports",
+    "description": "A baseball looks only a little larger than a tennis ball. Its wound core makes it about two and a half times as heavy.",
+    "dims": [73.8, 73.8, 73.8],
+    "shape": "sphere",
+    "color": "#e3ddd0",
+    "measures": [
+      { "label": "Diameter", "value": 73.8, "unit": "mm" },
+      { "label": "Mass", "value": 145, "unit": "g" },
+      { "label": "Circumference", "value": 231.78, "unit": "mm" },
+      { "label": "Outer volume", "value": 210.3, "unit": "mL" }
+    ],
+    "source": {
+      "title": "MLB · Official Baseball Rules, rule 3.01",
+      "url": "https://img.mlbstatic.com/mlb-images/image/upload/mlb/hhvryxqioipb87os1puw.pdf#page=17"
+    },
+    "note": "Mass and circumference are the rounded midpoints of the regulation ranges. Diameter and volume use the full 231.775 mm midpoint and assume a sphere without raised stitches."
+  },
+  {
+    "id": "water-bottle",
+    "name": "Water bottle",
+    "category": "Everyday",
+    "description": "Two full bottles give you a litre of water. Lift one and its contents alone account for about half a kilogram.",
+    "dims": [66, 66, 210],
+    "shape": "cylinder",
+    "color": "#5fa7bd",
+    "measures": [
+      { "label": "Capacity", "value": 500, "unit": "mL" },
+      { "label": "Water mass", "value": 500, "unit": "g" },
+      { "label": "Height", "value": 210, "unit": "mm" },
+      { "label": "Body diameter", "value": 66, "unit": "mm" }
+    ],
+    "source": {
+      "title": "Example · half-litre bottle",
+      "url": null
+    },
+    "note": "The example uses a cylindrical outline. The shoulder, cap, air gap and container walls make its outer volume larger than the fill volume."
+  },
+  {
+    "id": "pencil",
+    "name": "Wooden pencil",
+    "category": "Everyday",
+    "description": "A fresh pencil makes a short, portable ruler. A pair end to end extends well beyond the long side of an A4 page.",
+    "dims": [7, 7, 180],
+    "shape": "cylinder",
+    "color": "#dfae2e",
+    "measures": [
+      { "label": "Length", "value": 180, "unit": "mm" },
+      { "label": "Diameter", "value": 7, "unit": "mm" },
+      { "label": "Cross section", "value": 38.48, "unit": "mm²" }
+    ],
+    "source": {
+      "title": "Example · round pencil",
+      "url": null
+    },
+    "note": "The model assumes a round shaft with a uniform cross section. A hexagonal pencil or a sharpened tip will have a different profile."
+  },
+  {
+    "id": "dice",
+    "name": "Six-sided die",
+    "category": "Everyday",
+    "description": "A die makes cubic units tangible. Double every edge and you can fit eight of the originals inside the larger cube.",
+    "dims": [16, 16, 16],
+    "shape": "box",
+    "color": "#d63b35",
+    "measures": [
+      { "label": "Edge", "value": 16, "unit": "mm" },
+      { "label": "Face area", "value": 256, "unit": "mm²" },
+      { "label": "Volume", "value": 4.096, "unit": "cm³" },
+      { "label": "Surface area", "value": 15.36, "unit": "cm²" }
+    ],
+    "source": {
+      "title": "Example · geometric die",
+      "url": null
+    },
+    "note": "These calculations use an ideal cube with sharp corners and flat faces. Rounded edges and recessed dots take away a little material."
+  },
+  {
+    "id": "usb-c",
+    "name": "USB-C plug",
+    "category": "Electronics",
+    "description": "Look at the metal tip on a charging cable. Its narrow profile is only a little thicker than three stacked payment cards.",
+    "dims": [8.25, 6.65, 2.4],
+    "shape": "box",
+    "color": "#8f999e",
+    "measures": [
+      { "label": "Shell width", "value": 8.25, "unit": "mm" },
+      { "label": "Shell thickness", "value": 2.4, "unit": "mm" },
+      { "label": "Plug length", "value": 6.65, "unit": "mm" }
+    ],
+    "source": {
+      "title": "USB-IF · Type-C compliance dimensions",
+      "url": "https://www.usb.org/sites/default/files/USB%20Type-C_Compliance%20Document_rev_2_0.pdf#page=52"
+    },
+    "note": "Nominal dimensions of the mating shell. The rectangular outline omits the rounded ends, cable and larger molded grip."
+  },
+  {
+    "id": "paper",
+    "name": "A4 paper",
+    "category": "Everyday",
+    "description": "A single sheet is easy to overlook on a scale. A ream of 500 sheets adds up to about two and a half kilograms.",
+    "dims": [210, 297, 0.1],
+    "shape": "box",
+    "color": "#e7e2ce",
+    "measures": [
+      { "label": "Width", "value": 210, "unit": "mm" },
+      { "label": "Length", "value": 297, "unit": "mm" },
+      { "label": "Face area", "value": 623.7, "unit": "cm²" },
+      { "label": "Mass", "value": 4.99, "unit": "g" },
+      { "label": "Example thickness", "value": 100, "unit": "µm" }
+    ],
+    "source": {
+      "title": "Paper Sizes · A4 factsheet",
+      "url": "https://www.papersizes.org/sp/a/a4"
+    },
+    "note": "An A4 sheet covers 0.06237 m². At 80 g per square metre that gives 4.9896 g. The model assumes 0.1 mm thickness, which varies by stock."
+  },
+  {
+    "id": "soda-can",
+    "name": "Soda can",
+    "category": "Everyday",
+    "description": "Pour out three cans and you almost fill a litre bottle. One small sip would bridge the gap.",
+    "dims": [66, 66, 115.2],
+    "shape": "cylinder",
+    "color": "#ce453e",
+    "measures": [
+      { "label": "Capacity", "value": 330, "unit": "mL" },
+      { "label": "Height", "value": 115.2, "unit": "mm" },
+      { "label": "Diameter", "value": 66, "unit": "mm" }
+    ],
+    "source": {
+      "title": "Crown · Standard beverage can",
+      "url": "https://www.crowncork.com/beverage-packaging/products/beverage-cans/113oz-330ml-standard"
+    },
+    "note": "The manufacturer gives the fill volume and outside dimensions for a standard can. Other profiles can hold the same amount in a different footprint."
+  },
+  {
+    "id": "brick",
+    "name": "Clay brick",
+    "category": "Workshop",
+    "description": "Two bricks side by side, with a mortar joint between them, can span the length of one brick.",
+    "dims": [215, 102.5, 65],
+    "shape": "box",
+    "color": "#b35c40",
+    "measures": [
+      { "label": "Length", "value": 215, "unit": "mm" },
+      { "label": "Width", "value": 102.5, "unit": "mm" },
+      { "label": "Height", "value": 65, "unit": "mm" },
+      { "label": "Outer volume", "value": 1.432, "unit": "L" }
+    ],
+    "source": {
+      "title": "Wienerberger · Brickwork dimensions",
+      "url": "https://www.wienerberger.co.uk/content/dam/wienerberger/united-kingdom/marketing/documents-magazines/technical/brick-technical-guidance-sheets/UK_MKT_DOC_Brickwork%20Dimension%20Tables.pdf#page=1"
+    },
+    "note": "A common UK size. Two widths plus a 10 mm joint give 215 mm. Multiplying the three dimensions gives the outer box volume, including any holes."
+  },
+  {
+    "id": "filament",
+    "name": "PLA filament",
+    "category": "Workshop",
+    "description": "A spool carries a long plastic strand. The filament is only slightly thicker than a bare circuit board.",
+    "dims": [200, 200, 68],
+    "shape": "cylinder",
+    "color": "#535960",
+    "measures": [
+      { "label": "Filament mass", "value": 1, "unit": "kg" },
+      { "label": "Strand diameter", "value": 1.75, "unit": "mm" },
+      { "label": "Example reel diameter", "value": 200, "unit": "mm" },
+      { "label": "Example reel width", "value": 68, "unit": "mm" }
+    ],
+    "source": {
+      "title": "Prusament · PLA ColorMix Black",
+      "url": "https://www.prusa3d.com/product/prusament-pla-colormix-black-1kg-nfc/"
+    },
+    "note": "The mass covers the filament alone. The 3D model shows an illustrative reel lying flat. Reel dimensions vary and are independent of strand diameter."
+  },
+  {
+    "id": "p1s",
+    "name": "Bambu Lab P1S",
+    "category": "Workshop",
+    "description": "A size 7 basketball centered inside this printer’s build space leaves about 7 mm on each side. Its curved surface leaves more than half the available volume empty.",
+    "dims": [256, 256, 256],
+    "shape": "printer",
+    "color": "#30776e",
+    "measures": [
+      { "label": "Build volume", "value": 16.78, "unit": "L" },
+      { "label": "Build width", "value": 256, "unit": "mm" },
+      { "label": "Build depth", "value": 256, "unit": "mm" },
+      { "label": "Build height", "value": 256, "unit": "mm" },
+      { "label": "Bed area", "value": 655.36, "unit": "cm²" },
+      { "label": "Machine width", "value": 389, "unit": "mm" },
+      { "label": "Machine depth", "value": 389, "unit": "mm" },
+      { "label": "Machine height", "value": 458, "unit": "mm" },
+      { "label": "Machine mass", "value": 12.95, "unit": "kg" }
+    ],
+    "source": {
+      "title": "Bambu Lab · P1S quick start guide, pp. 13–14",
+      "url": "https://cdn1.bambulab.com/documentation/quick-start-59b0cefdc0fc4/P1S/English%20version-Quick%20Start%20Guide%20for%20P1S.pdf#page=13"
+    },
+    "note": "The comparison shows the nominal build space. Multiply width, depth and height for 16.777216 L. Check usable clearance, exclusion zones, brims and supports in the slicer."
+  },
+  {
+    "id": "creator-5-pro",
+    "name": "Flashforge Creator 5 Pro",
+    "category": "Workshop",
+    "description": "Its build space matches the P1S in every direction. A different machine footprint surrounds the same cube.",
+    "dims": [256, 256, 256],
+    "shape": "printer",
+    "color": "#39566c",
+    "measures": [
+      { "label": "Build volume", "value": 16.78, "unit": "L" },
+      { "label": "Build width", "value": 256, "unit": "mm" },
+      { "label": "Build depth", "value": 256, "unit": "mm" },
+      { "label": "Build height", "value": 256, "unit": "mm" },
+      { "label": "Bed area", "value": 655.36, "unit": "cm²" },
+      { "label": "Machine width", "value": 441, "unit": "mm" },
+      { "label": "Machine depth", "value": 411, "unit": "mm" },
+      { "label": "Machine height", "value": 460, "unit": "mm" },
+      { "label": "Machine mass", "value": 18, "unit": "kg" }
+    ],
+    "source": {
+      "title": "Flashforge · Creator 5 Pro specifications",
+      "url": "https://www.flashforge.com/products/flashforge-creator-5-pro"
+    },
+    "note": "The comparison shows nominal build space. Check clearance, supports and purge structures in the slicer. Machine dimensions exclude the filament tube and holders. With them, the printer spans 520 × 443 × 710 mm."
+  },
+  {
+    "id": "penny",
+    "name": "US penny",
+    "category": "Everyday",
+    "description": "A stack of ten modern pennies stands a little taller than the width of an AA battery.",
+    "dims": [19.05, 19.05, 1.52],
+    "shape": "cylinder",
+    "color": "#bb734c",
+    "measures": [
+      { "label": "Diameter", "value": 19.05, "unit": "mm" },
+      { "label": "Thickness", "value": 1.52, "unit": "mm" },
+      { "label": "Mass", "value": 2.5, "unit": "g" }
+    ],
+    "source": {
+      "title": "U.S. Mint · Coin specifications",
+      "url": "https://www.usmint.gov/learn/coins-and-medals/circulating-coins/coin-specifications"
+    },
+    "note": "These figures describe the modern copper-plated zinc cent. Older copper coins can have a different mass."
+  },
+  {
+    "id": "water-cube",
+    "name": "Litre of water",
+    "category": "Science",
+    "description": "Make a cube with sides as long as ten centimetres. Fill it with water and the contents weigh about one kilogram.",
+    "dims": [100, 100, 100],
+    "shape": "box",
+    "color": "#589fb6",
+    "measures": [
+      { "label": "Volume", "value": 1, "unit": "L" },
+      { "label": "Edge", "value": 10, "unit": "cm" },
+      { "label": "Face area", "value": 100, "unit": "cm²" },
+      { "label": "Mass", "value": 1, "unit": "kg" },
+      { "label": "Density", "value": 1, "unit": "g/cm³" }
+    ],
+    "source": {
+      "title": "USGS · Water density",
+      "url": "https://www.usgs.gov/water-science-school/science/water-density"
+    },
+    "note": "The volume is exactly 1,000 cm³. Mass and density are rounded estimates for fresh water and vary slightly with temperature."
+  },
+  {
+    "id": "kettle",
+    "name": "Boiling kettle",
+    "category": "Everyday",
+    "description": "A kettle at high altitude boils at a lower temperature. Air pressure drops as you climb.",
+    "color": "#5489a0",
+    "measures": [
+      { "label": "Boiling point", "value": 100, "unit": "°C" },
+      { "label": "Air pressure", "value": 101.325, "unit": "kPa" },
+      { "label": "Example power", "value": 1500, "unit": "W" },
+      { "label": "Energy in one minute", "value": 90, "unit": "kJ" }
+    ],
+    "source": {
+      "title": "University of Maryland · Boiling point",
+      "url": "https://terpconnect.umd.edu/~wbreslyn/chemistry/pressure/boiling-point.html"
+    },
+    "note": "The boiling point is approximate for pure water at one standard atmosphere. The example kettle draws 1,500 J each second while powered. Some energy heats the kettle and the surrounding air."
+  },
+  {
+    "id": "wrench",
+    "name": "Wrench",
+    "category": "Workshop",
+    "description": "Push at right angles to the handle. Move your hand halfway toward the bolt and the same push produces half the turning effect.",
+    "dims": [200, 28, 8],
+    "shape": "box",
+    "color": "#7a858e",
+    "measures": [
+      { "label": "Torque", "value": 2, "unit": "N·m" },
+      { "label": "Applied force", "value": 10, "unit": "N" },
+      { "label": "Lever arm", "value": 200, "unit": "mm" }
+    ],
+    "source": {
+      "title": "Example · perpendicular force",
+      "url": null
+    },
+    "note": "Torque equals perpendicular force times lever arm. Here 10 N × 0.2 m gives 2 N·m. The outline represents the working span, with illustrative width and thickness."
+  },
+  {
+    "id": "hanging-mass",
+    "name": "Kilogram weight",
+    "category": "Science",
+    "description": "Hold a kilogram still, then raise it by a metre. Its weight in newtons and the energy it gains in joules have the same numerical value.",
+    "dims": [50, 50, 65],
+    "shape": "cylinder",
+    "color": "#6b747a",
+    "measures": [
+      { "label": "Weight force", "value": 9.81, "unit": "N" },
+      { "label": "Mass", "value": 1, "unit": "kg" },
+      { "label": "Lift distance", "value": 1, "unit": "m" },
+      { "label": "Energy gained", "value": 9.81, "unit": "J" }
+    ],
+    "source": {
+      "title": "NIST · Standard gravity",
+      "url": "https://physics.nist.gov/cuu/pdf/adopted_1998.pdf#page=1"
+    },
+    "note": "At standard gravity, 1 kg exerts 9.80665 N. Raising the mass by 1 m adds 9.80665 J of gravitational potential energy. Cylinder dimensions are illustrative."
+  },
+  {
+    "id": "bicycle",
+    "name": "Bicycle ride",
+    "category": "Sports",
+    "description": "At this steady pace, a cyclist covers the length of a small car in about a second. A short ride quickly adds up to kilometres.",
+    "color": "#bd6f3f",
+    "measures": [
+      { "label": "Speed", "value": 18, "unit": "km/h" },
+      { "label": "Metres per second", "value": 5, "unit": "m/s" },
+      { "label": "Distance in 10 minutes", "value": 3, "unit": "km" }
+    ],
+    "source": {
+      "title": "Example · constant cycling speed",
+      "url": null
+    },
+    "note": "Dividing kilometres per hour by 3.6 gives metres per second. Ten minutes is one sixth of an hour."
+  },
+  {
+    "id": "atmosphere",
+    "name": "Air pressure",
+    "category": "Science",
+    "description": "Air pushes on every side of a surface. On a square centimetre, one atmosphere exerts about as much force as the weight of a kilogram.",
+    "color": "#709cac",
+    "measures": [
+      { "label": "Standard pressure", "value": 101.325, "unit": "kPa" },
+      { "label": "Patch area", "value": 1, "unit": "cm²" },
+      { "label": "Force on one side", "value": 10.13, "unit": "N" }
+    ],
+    "source": {
+      "title": "NIST · Standard atmospheric pressure",
+      "url": "https://physics.nist.gov/cuu/pdf/adopted_1998.pdf#page=1"
+    },
+    "note": "One standard atmosphere equals 101,325 Pa. Pressure times 0.0001 m² gives 10.1325 N. Local weather and elevation affect actual air pressure."
+  },
+  {
+    "id": "moon",
+    "name": "Earth to Moon",
+    "category": "Nature",
+    "description": "Imagine stacking moons along the line between Earth and its satellite. About 111 lunar diameters would span the average distance between their centres.",
+    "color": "#9494a6",
+    "measures": [
+      { "label": "Mean distance", "value": 384400, "unit": "km" },
+      { "label": "Lunar diameter", "value": 3474, "unit": "km" }
+    ],
+    "source": {
+      "title": "NASA · Earth’s natural satellite",
+      "url": "https://starchild.gsfc.nasa.gov/docs/StarChild/solar_system_level2/earth_satellites.html"
+    },
+    "note": "Distance varies along the Moon’s orbit. These figures describe the average centre-to-centre distance and a rounded diameter."
+  },
+  {
+    "id": "resistor",
+    "name": "Resistor",
+    "category": "Electronics",
+    "description": "Read the bands from the end opposite the gold stripe. Red and violet give the digits 2 and 7, black means multiply by one, and gold allows a 5% tolerance.",
+    "dims": [2.3, 2.3, 6.3],
+    "shape": "cylinder",
+    "color": "#d5a96e",
+    "measures": [
+      { "label": "Resistance", "value": 27, "unit": "Ω" },
+      { "label": "Voltage", "value": 1.35, "unit": "V" },
+      { "label": "Current", "value": 50, "unit": "mA" },
+      { "label": "Power", "value": 0.0675, "unit": "W" },
+      { "label": "Body length", "value": 6.3, "unit": "mm" },
+      { "label": "Body diameter", "value": 2.3, "unit": "mm" }
+    ],
+    "source": {
+      "title": "Lumimax · CF series dimensions and color codes, pp. 1 and 4",
+      "url": "https://media.digikey.com/pdf/Data%20Sheets/Lumimax%20Optoelectronic%20Tech%20PDFs/CF%20Series.pdf#page=1"
+    },
+    "note": "At the nominal resistance, an example 1.35 V drop gives 0.05 A by Ohm’s law. Multiplying voltage by current gives 0.0675 W. The model uses a quarter-watt axial body and excludes the wire leads."
+  },
+  {
+    "id": "copper-trace",
+    "name": "Copper trace",
+    "category": "Electronics",
+    "description": "The thin copper path carrying a signal across a circuit board can be about half the thickness of a human hair.",
+    "dims": [20, 0.25, 0.035],
+    "shape": "box",
+    "color": "#b87043",
+    "measures": [
+      { "label": "Copper thickness", "value": 35, "unit": "µm" },
+      { "label": "Trace width", "value": 0.25, "unit": "mm" },
+      { "label": "Trace length", "value": 20, "unit": "mm" },
+      { "label": "Cross section", "value": 0.00875, "unit": "mm²" }
+    ],
+    "source": {
+      "title": "JLCPCB · Copper thickness guide",
+      "url": "https://jlcpcb.com/help/article/jlcpcb-copper-weight"
+    },
+    "note": "The thickness is nominal. Width and length are design examples. A rectangular cross section gives 0.25 mm × 0.035 mm. Actual copper profiles vary with fabrication."
+  },
+  {
+    "id": "pin-header",
+    "name": "Pin header",
+    "category": "Electronics",
+    "description": "Count the gaps along the row. Six pins leave five spaces, so the first and last centers sit five pitches apart.",
+    "dims": [15.24, 2.54, 11.5],
+    "shape": "box",
+    "color": "#374848",
+    "measures": [
+      { "label": "Pin pitch", "value": 2.54, "unit": "mm" },
+      { "label": "First to last center", "value": 12.7, "unit": "mm" },
+      { "label": "Row length", "value": 15.24, "unit": "mm" }
+    ],
+    "source": {
+      "title": "Adafruit · Breakaway male header",
+      "url": "https://www.adafruit.com/product/392"
+    },
+    "note": "This six-pin section uses a 2.54 mm grid. With half a pitch of plastic at each end, it spans six pitches overall. The bounding box assumes an illustrative height of 11.5 mm."
+  },
+  {
+    "id": "hair",
+    "name": "Human hair",
+    "category": "Nature",
+    "description": "A single strand gives you a way to picture micrometres. Fourteen strands side by side are about a millimetre across.",
+    "dims": [0.07, 0.07, 10],
+    "shape": "cylinder",
+    "color": "#945c43",
+    "measures": [
+      { "label": "Diameter", "value": 70, "unit": "µm" },
+      { "label": "Sample length", "value": 10, "unit": "mm" }
+    ],
+    "source": {
+      "title": "US EPA · Particulate matter basics",
+      "url": "https://www.epa.gov/pm-pollution/particulate-matter-pm-basics"
+    },
+    "note": "The diameter is a rough average. The model shows a short, straight sample of hair. Actual strands vary in thickness and cross section."
+  },
+  {
+    "id": "marathon",
+    "name": "Marathon",
+    "category": "Sports",
+    "description": "A runner who finishes in four hours covers just over ten kilometres every hour on average.",
+    "color": "#bd6740",
+    "measures": [
+      { "label": "Distance", "value": 42.195, "unit": "km" },
+      { "label": "Four-hour average speed", "value": 10.549, "unit": "km/h" },
+      { "label": "Halfway distance", "value": 21097.5, "unit": "m" }
+    ],
+    "source": {
+      "title": "World Athletics · Marathon",
+      "url": "https://www.worldathletics.org/en/disciplines/road-running/marathon"
+    },
+    "note": "The course distance is standard. The speed calculation assumes a four-hour finish and averages over the entire race."
+  },
+  {
+    "id": "aluminum-cube",
+    "name": "Aluminum cube",
+    "category": "Workshop",
+    "description": "A solid cube of aluminum takes up the same space as a litre of water. Lift the two and you can feel the difference in density.",
+    "dims": [100, 100, 100],
+    "shape": "box",
+    "color": "#99a4af",
+    "measures": [
+      { "label": "Density", "value": 2.7, "unit": "g/cm³" },
+      { "label": "Mass", "value": 2.7, "unit": "kg" },
+      { "label": "Volume", "value": 1, "unit": "L" },
+      { "label": "Edge", "value": 100, "unit": "mm" }
+    ],
+    "source": {
+      "title": "Royal Society of Chemistry · Aluminium",
+      "url": "https://periodic-table.rsc.org/element/13/Aluminium"
+    },
+    "note": "The ideal cube contains 1,000 cm³ of solid aluminum. Multiplying by 2.70 g per cubic centimetre gives 2,700 g. Alloys have different densities."
+  },
+  {
+    "id": "light-pulse",
+    "name": "Flash of light",
+    "category": "Time",
+    "description": "A pulse of light crosses almost the length of a school ruler in a billionth of a second.",
+    "color": "#30a1be",
+    "measures": [
+      { "label": "Travel time", "value": 1, "unit": "ns" },
+      { "label": "Distance in vacuum", "value": 29.979, "unit": "cm" },
+      { "label": "Round trip", "value": 2, "unit": "ns" }
+    ],
+    "source": {
+      "title": "NIST · Speed of light in vacuum",
+      "url": "https://www.nist.gov/pml/owm/si-units-length"
+    },
+    "note": "Light travels exactly 299,792,458 m in one second in a vacuum. Divide by a billion for one nanosecond. A reflection back to the start doubles the flight time."
+  },
+  {
+    "id": "clock-ticks",
+    "name": "Microcontroller clock",
+    "category": "Time",
+    "description": "An Arduino Uno R3 fits sixteen clock cycles into a single microsecond. An instruction may take several ticks.",
+    "color": "#008582",
+    "measures": [
+      { "label": "Sixteen cycles", "value": 1, "unit": "µs" },
+      { "label": "One cycle", "value": 62.5, "unit": "ns" },
+      { "label": "16,000 cycles", "value": 1, "unit": "ms" }
+    ],
+    "source": {
+      "title": "Arduino · Uno R3 hardware",
+      "url": "https://docs.arduino.cc/hardware/uno-rev3/"
+    },
+    "note": "The board’s nominal 16 MHz clock supplies 16 million cycles per second. Divide one second by 16 million to find the interval between ticks."
+  },
+  {
+    "id": "camera-shutter",
+    "name": "Camera shutter",
+    "category": "Time",
+    "description": "A fast exposure can freeze a splash. Even in that brief interval, a cyclist can move several millimetres.",
+    "color": "#425267",
+    "measures": [
+      { "label": "Exposure", "value": 1, "unit": "ms" },
+      { "label": "Example speed", "value": 5, "unit": "m/s" },
+      { "label": "Distance traveled", "value": 5, "unit": "mm" }
+    ],
+    "source": {
+      "title": "Nikon · Basics of exposure",
+      "url": "https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques/a-basic-look-at-the-basics-of-exposure"
+    },
+    "note": "A shutter speed of 1/1,000 second exposes each point for one millisecond. At a steady 5 m/s, a cyclist covers 0.005 m during the exposure."
+  },
+  {
+    "id": "display-frame",
+    "name": "Screen refresh",
+    "category": "Time",
+    "description": "A monitor set to 60 Hz refreshes sixty times each second. Three refreshes take just a twentieth of a second.",
+    "color": "#5c80a9",
+    "measures": [
+      { "label": "Refresh interval", "value": 16.667, "unit": "ms" },
+      { "label": "Three intervals", "value": 50, "unit": "ms" },
+      { "label": "Sixty intervals", "value": 1, "unit": "s" }
+    ],
+    "source": {
+      "title": "Microsoft · Monitor refresh rates",
+      "url": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/change-the-refresh-rate-on-your-monitor-in-windows"
+    },
+    "note": "At a fixed 60 Hz, divide 1,000 ms by 60. The interval rounds to 16.667 ms. The number of distinct frames a program produces can differ from the refresh rate."
+  },
+  {
+    "id": "thunder",
+    "name": "Thunder delay",
+    "category": "Time",
+    "description": "A lightning flash reaches your eyes almost instantly. Its sound takes about three seconds to travel a kilometre.",
+    "color": "#6e798d",
+    "measures": [
+      { "label": "Sound delay", "value": 3, "unit": "s" },
+      { "label": "Distance", "value": 1, "unit": "km" },
+      { "label": "Delay at 2 km", "value": 6, "unit": "s" }
+    ],
+    "source": {
+      "title": "National Weather Service · Lightning and thunder",
+      "url": "https://www.weather.gov/media/owlie/owlie-lightning.pdf#page=4"
+    },
+    "note": "These are rounded examples. At roughly one kilometre per three seconds, doubling the distance doubles the delay. Air temperature affects the speed of sound."
+  },
+  {
+    "id": "kitchen-timer",
+    "name": "Kitchen timer",
+    "category": "Time",
+    "description": "Set a timer for a short tea steep. A clock’s second hand makes three full turns while you wait.",
+    "color": "#c44b39",
+    "measures": [
+      { "label": "Tea steep", "value": 3, "unit": "min" },
+      { "label": "In seconds", "value": 180, "unit": "s" },
+      { "label": "Water", "value": 200, "unit": "mL" }
+    ],
+    "source": {
+      "title": "Twinings · English Breakfast tea",
+      "url": "https://twinings.co.uk/products/strong-english-breakfast-80-tea-bags"
+    },
+    "note": "Twinings uses this brew time and water volume for its example serving of black tea. Multiply three minutes by 60 seconds per minute to get 180 seconds."
+  },
+  {
+    "id": "soccer-match",
+    "name": "Soccer match",
+    "category": "Time",
+    "description": "Two halves of regulation play add up to an hour and a half. The clock on the wall will usually run longer.",
+    "color": "#535f7c",
+    "measures": [
+      { "label": "Regulation play", "value": 1.5, "unit": "h" },
+      { "label": "One half", "value": 45, "unit": "min" },
+      { "label": "Both halves", "value": 90, "unit": "min" }
+    ],
+    "source": {
+      "title": "IFAB · Law 7, duration of the match",
+      "url": "https://www.theifab.com/laws/latest/the-duration-of-the-match/"
+    },
+    "note": "Two standard 45-minute halves give 90 minutes. Divide by 60 to express the result in hours. This excludes the break, added time and any extra time."
+  },
+  {
+    "id": "day",
+    "name": "One day",
+    "category": "Time",
+    "description": "One percent of a day lasts 14 minutes and 24 seconds. That’s about the length of a short walk.",
+    "color": "#438db0",
+    "measures": [
+      { "label": "Duration", "value": 1, "unit": "d" },
+      { "label": "In hours", "value": 24, "unit": "h" },
+      { "label": "In minutes", "value": 1440, "unit": "min" },
+      { "label": "In seconds", "value": 86400, "unit": "s" }
+    ],
+    "source": {
+      "title": "NIST · Time units accepted for use with SI",
+      "url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-4"
+    },
+    "note": "A day as a unit of duration is exactly 24 × 60 × 60 seconds. A local calendar day can be shorter or longer when clocks change."
+  }
+]
