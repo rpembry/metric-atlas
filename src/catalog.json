@@ -767,5 +767,149 @@
       "url": "https://www.nist.gov/pml/special-publication-330/sp-330-section-4"
     },
     "note": "A day as a unit of duration is exactly 24 × 60 × 60 seconds. A local calendar day can be shorter or longer when clocks change."
+  },
+  {
+    "id": "moon-angle",
+    "name": "Moon in the sky",
+    "category": "Angles",
+    "description": "Hold a finger at arm’s length and you can easily cover the Moon. Its apparent width is about half a degree.",
+    "color": "#6678a0",
+    "measures": [
+      { "label": "Apparent diameter", "value": 0.5, "unit": "°" },
+      { "label": "In arcminutes", "value": 30, "unit": "′" },
+      { "label": "In arcseconds", "value": 1800, "unit": "″" },
+      { "label": "In radians", "value": 0.00872665, "unit": "rad" }
+    ],
+    "source": {
+      "title": "NASA · Angular diameter",
+      "url": "https://imagine.gsfc.nasa.gov/educators/programs/fermi/classroom/agn_guide.html"
+    },
+    "note": "This rounded angle varies as the Moon moves closer and farther away. A degree contains 60 arcminutes, and each arcminute contains 60 arcseconds. These units measure angles."
+  },
+  {
+    "id": "stepper",
+    "name": "Stepper motor",
+    "category": "Angles",
+    "description": "Watch a mark on the shaft of a 200-step motor. Fifty full steps move the mark a quarter of the way around.",
+    "color": "#208676",
+    "measures": [
+      { "label": "One full step", "value": 1.8, "unit": "°" },
+      { "label": "Fraction of a turn", "value": 0.005, "unit": "turn" },
+      { "label": "In radians", "value": 0.03141593, "unit": "rad" },
+      { "label": "In gradians", "value": 2, "unit": "gon" }
+    ],
+    "source": {
+      "title": "Pololu · 200-step bipolar motor",
+      "url": "https://www.pololu.com/product/1478/resources"
+    },
+    "note": "Divide 360° by 200 full steps for the nominal shaft angle. A driver can divide these steps further with microstepping."
+  },
+  {
+    "id": "ramp",
+    "name": "Gentle ramp",
+    "category": "Angles",
+    "description": "Imagine moving 12 metres horizontally as the ramp climbs one metre. That rise looks shallow even though its grade is over eight percent.",
+    "color": "#8f7356",
+    "measures": [
+      { "label": "Angle above level", "value": 4.764, "unit": "°" },
+      { "label": "In radians", "value": 0.08314123, "unit": "rad" },
+      { "label": "Vertical rise", "value": 1, "unit": "m" },
+      { "label": "Horizontal run", "value": 12, "unit": "m" }
+    ],
+    "source": {
+      "title": "Example · slope triangle",
+      "url": null
+    },
+    "note": "Divide rise by horizontal run to get a grade of about 8.33%. The inverse tangent of 1/12 gives the angle above horizontal. The sloped surface is slightly longer than the run."
+  },
+  {
+    "id": "miter",
+    "name": "Picture frame miter",
+    "category": "Angles",
+    "description": "Look at the diagonal seam where two sides of a rectangular frame meet. Each piece supplies half the corner angle.",
+    "color": "#ae6738",
+    "measures": [
+      { "label": "Miter angle", "value": 45, "unit": "°" },
+      { "label": "Fraction of a turn", "value": 0.125, "unit": "turn" },
+      { "label": "In radians", "value": 0.78539816, "unit": "rad" },
+      { "label": "In gradians", "value": 50, "unit": "gon" }
+    ],
+    "source": {
+      "title": "Example · equal miter joint",
+      "url": null
+    },
+    "note": "The seam makes equal angles with the two perpendicular frame edges. Half of a right angle is one eighth of a turn, or π/4 radians."
+  },
+  {
+    "id": "clock-angle",
+    "name": "Two o’clock",
+    "category": "Angles",
+    "description": "At exactly two o’clock the minute hand points to twelve and the hour hand points to two. The smaller angle spans two spaces on the dial.",
+    "color": "#524c9d",
+    "measures": [
+      { "label": "Angle between hands", "value": 60, "unit": "°" },
+      { "label": "Fraction of a turn", "value": 0.16666667, "unit": "turn" },
+      { "label": "In radians", "value": 1.04719755, "unit": "rad" },
+      { "label": "In arcminutes", "value": 3600, "unit": "′" }
+    ],
+    "source": {
+      "title": "Example · twelve-hour dial",
+      "url": null
+    },
+    "note": "A circle divided among twelve hour marks gives 30° between neighbors. Two spaces make one sixth of a turn, or π/3 radians. Between hours the hour hand moves continuously."
+  },
+  {
+    "id": "right-angle",
+    "name": "Square corner",
+    "category": "Angles",
+    "description": "Follow the edge of a sheet of paper and turn at a corner. Four such changes of direction take you all the way around.",
+    "color": "#0c8479",
+    "measures": [
+      { "label": "Right angle", "value": 90, "unit": "°" },
+      { "label": "Fraction of a turn", "value": 0.25, "unit": "turn" },
+      { "label": "In radians", "value": 1.57079633, "unit": "rad" },
+      { "label": "In gradians", "value": 100, "unit": "gon" }
+    ],
+    "source": {
+      "title": "Wolfram MathWorld · Gradian",
+      "url": "https://mathworld.wolfram.com/Gradian.html"
+    },
+    "note": "A right angle is π/2 radians. Gradians divide the same corner into 100 equal parts, so four right angles make 400 gon."
+  },
+  {
+    "id": "half-turn",
+    "name": "Half turn",
+    "category": "Angles",
+    "description": "Face a doorway, then turn until your back is toward it. Your first and last headings form a straight line.",
+    "color": "#a45148",
+    "measures": [
+      { "label": "Straight angle", "value": 180, "unit": "°" },
+      { "label": "Fraction of a turn", "value": 0.5, "unit": "turn" },
+      { "label": "In radians", "value": 3.14159265, "unit": "rad" },
+      { "label": "In gradians", "value": 200, "unit": "gon" }
+    ],
+    "source": {
+      "title": "Wolfram MathWorld · Radian",
+      "url": "https://mathworld.wolfram.com/Radian.html"
+    },
+    "note": "The arc around a semicircle has length π times the radius. Divide that arc length by the radius to get the angle in radians."
+  },
+  {
+    "id": "full-turn",
+    "name": "One revolution",
+    "category": "Angles",
+    "description": "Follow a dot on a wheel until it returns to its starting position. A whole turn takes it around the entire rim.",
+    "color": "#386790",
+    "measures": [
+      { "label": "Full rotation", "value": 360, "unit": "°" },
+      { "label": "Revolutions", "value": 1, "unit": "turn" },
+      { "label": "In radians", "value": 6.28318531, "unit": "rad" },
+      { "label": "In gradians", "value": 400, "unit": "gon" }
+    ],
+    "source": {
+      "title": "OpenStax · Angles and rotations",
+      "url": "https://openstax.org/books/precalculus/pages/5-1-angles"
+    },
+    "note": "A wheel’s circumference is 2π times its radius. A full revolution sweeps out 2π radians even though the final heading matches the starting heading."
   }
 ]

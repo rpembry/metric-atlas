@@ -1,5 +1,11 @@
 // Scale to the base for the family. Derived customary quantities use US definitions.
 export const units = {
+  '°': ['Angle', 1],
+  rad: ['Angle', 180 / Math.PI],
+  turn: ['Angle', 360],
+  gon: ['Angle', 0.9],
+  '′': ['Angle', 1 / 60],
+  '″': ['Angle', 1 / 3600],
   ns: ['Time', 1e-9],
   µs: ['Time', 1e-6],
   ms: ['Time', 0.001],
@@ -91,11 +97,17 @@ export function imperial({ value, unit }) {
       return q(value, unit) + ' · same unit'
   }
 }
-export const fmt = ({ value, unit }) => num(value) + ' ' + unit
+export const fmt = ({ value, unit }) => num(value) + (['°', '′', '″'].includes(unit) ? '' : ' ') + unit
 export function parseMeasure(text) {
   const match = text.trim().match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(\S+)$/)
   if (!match) return null
   const raw = match[2]
+    .replace(/^(deg|degrees?)$/i, '°')
+    .replace(/^radians?$/i, 'rad')
+    .replace(/^(turns?|rev)$/i, 'turn')
+    .replace(/^(grad|gradians?)$/i, 'gon')
+    .replace(/^(arcmin|arcminutes?|')$/i, '′')
+    .replace(/^(arcsec|arcseconds?|")$/i, '″')
     .replace('μ', 'µ')
     .replace(/^u([ms])$/i, 'µ$1')
     .replace('^', '')

@@ -20,7 +20,7 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
   await page.goto(base)
   await at('.card').first().waitFor()
-  assert.ok((await at('.card').count()) >= 43)
+  assert.ok((await at('.card').count()) >= 51)
   assert.equal(await at('.stats .imp').first().isVisible(), false)
   await at('.reveal').hover()
   assert.equal(await at('.stats .imp').first().isVisible(), true)
@@ -85,17 +85,41 @@ try {
   await page.reload()
   await at('.measurelist').waitFor()
   assert.match(await at('.measurelist').innerText(), /207 mm/)
+  await page.goto(base + '#angles?angle=45deg')
+  await at('#anglevalue').fill('0.25 turn')
+  await at('#angleform .primary').click()
+  assert.equal(await at('#degrees').innerText(), '90°')
+  const rect = await at('#angleart svg').boundingBox()
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height * 0.15)
+  await page.mouse.down()
+  await page.mouse.move(rect.x + rect.width * 0.15, rect.y + rect.height / 2)
+  await page.mouse.up()
+  assert.equal(await at('#degrees').innerText(), '180°')
+  await at('#sweep').press('ArrowRight')
+  assert.equal(await at('#degrees').innerText(), '181°')
+  await at('#save-angle').click()
+  assert.equal(await at('#local-extras input[type=number]').inputValue(), '181')
+  await action('close')
   await page.goto(base + '#practice')
+  await at('#topic').selectOption('Angles')
+  await at('.quiz .dial').waitFor()
+  assert.match(await at('.quiz .kicker').textContent(), /Angles/)
+  await at('#topic').selectOption('Time')
+  await at('.quiz .sprite').waitFor()
+  assert.match(await at('.quiz .kicker').textContent(), /Time/)
   await at('#guessinput').fill('15')
   await at('#guess button').first().click()
   await at('#answer button').waitFor()
   assert.match(await at('#score').innerText(), /of 1/)
-  console.log('Passed library, time, printer, project, calibration, visitor profile, PR preview and practice')
+  console.log(
+    'Passed library, angles, time, printer, project, calibration, visitor profile, PR preview and practice',
+  )
   for (const width of [320, 390, 768, 1024, 1366]) {
     await page.setViewportSize({ width, height: 850 })
     for (const link of [
       '#library',
       '#item/p1s',
+      '#angles?a=clock-angle',
       '#compare?size=80x50x1.6&b=credit-card',
       '#time?t=10us&b=clock-ticks',
     ]) {

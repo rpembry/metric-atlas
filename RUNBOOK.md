@@ -7,7 +7,9 @@
 1. In **Library**, press `/` to search by object or quantity. [250 g](https://metric.synaptogenesis.dev/#library?q=250%20g) ranks the closest masses first. Open a card, then select a measurement to find nearby values. **Peek imperial** reveals customary equivalents. **Back to metric** hides them. The footer opens an **Imperial cheat sheet** with US customary equivalents and a conversion field.
 2. Open [Compare](https://metric.synaptogenesis.dev/#compare), choose two objects and switch between **Side by side** and **Overlay**. Use **Top view** for footprints. Drag to rotate and scroll to zoom when WebGL is available. The 2D fallback supports front and top views. Printer models represent nominal build space. Check orientation, excluded areas, brims and supports in the slicer.
 3. For a physical outline, choose **Actual size**. Match a card edge or ruler to the marks, then check the 10 mm line with a ruler. Recalibrate after changing displays or zoom. Use the numbers for fine tolerances.
-4. In [Compare time](https://metric.synaptogenesis.dev/#time), enter a duration such as `10 µs` and choose a reference interval. In [Practice](https://metric.synaptogenesis.dev/#practice), estimate before revealing the answer. The session score counts guesses within 15%.
+4. In [Compare time](https://metric.synaptogenesis.dev/#time), enter a duration such as `10 µs` and choose a reference interval. In [Practice](https://metric.synaptogenesis.dev/#practice), estimate before revealing the answer. Choose a category like [Angles](https://metric.synaptogenesis.dev/#practice?category=Angles) or [Time](https://metric.synaptogenesis.dev/#practice?category=Time) for focused questions. The session score counts guesses within 15% and resets when switching via the category menu.
+
+5. [Explore angles](https://metric.synaptogenesis.dev/#angles?a=clock-angle&b=right-angle) shows the selected angle in orange against a dashed green reference. Drag the arm, use arrow keys on the slider or enter a value such as `0.25 turn`. Choose **Save angle** to store it locally. Search accepts degrees, radians, turns, gradians, arcminutes and arcseconds.
 
 ### Help with a design
 
@@ -21,6 +23,7 @@ Build links from `https://metric.synaptogenesis.dev/` and a fragment. Use `URLSe
 | `#library?q=250%20g` | Rank nearby measurements of the same kind. |
 | `#compare?a=pcb&b=credit-card&mode=beside` | Select two objects with dimensions. Use `overlay` for a shared center. |
 | `#compare?size=80x50x1.6&b=credit-card` | Substitute project dimensions for `a`. Enter width × depth × optional height in mm. |
+| `#angles?angle=45deg&b=right-angle` | Compare any angle from 0° to 360° with the selected reference. |
 | `#time?t=250ms&b=display-frame` | Compare a duration with a Time entry. Use `a=clock-ticks` instead of `t` to compare two entries. |
 
 ### Keep an entry on this device
@@ -62,7 +65,7 @@ Local objects, measurements and calibration live in browser storage for this sit
 
 ### Illustrations and sources
 
-The generated illustrations have [recorded prompts](public/illustration-prompts.txt). In [src/ui.js](src/ui.js), `pics` maps IDs in row order to two 4 × 4 sheets (`studio.webp`, `studio2.webp`) and one 4 × 2 sheet (`time.webp`). All 40 slots are occupied. For a new image, put a WebP in `public/` and map its ID in `photo()` before the fallback, or extend the sheet logic. Appending only an ID would repeat a time image.
+The generated illustrations have [recorded prompts](public/illustration-prompts.txt). In [src/ui.js](src/ui.js), `pics` maps IDs in row order to two 4 × 4 sheets (`studio.webp`, `studio2.webp`) and one 4 × 2 sheet (`time.webp`). All 40 slots are occupied. **Angles** uses a generated vector diagram from the leading measure in degrees. Give each angle a first value from 0° to 360°. For a new image, put a WebP in `public/` and map its ID in `photo()` before the fallback, or extend the sheet logic. Appending only an ID would repeat a time image.
 
 Record the image creator, public source and permission or license, or preserve a generation prompt. Remove location metadata and inspect the background for private content. Check the card crop and full illustration separately from the [comparison model](src/scene.js). Use verified measurements for scale.
 

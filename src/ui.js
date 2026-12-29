@@ -1,3 +1,4 @@
+import { dial } from './dial.js'
 import {
   ArrowLeft,
   ArrowRight,
@@ -116,6 +117,15 @@ export const pics =
     ' ',
   )
 export function photo(item) {
+  if (
+    item.category === 'Mine' &&
+    !item.photo &&
+    item.measures[0].unit === '°' &&
+    item.measures[0].value >= 0 &&
+    item.measures[0].value <= 360
+  )
+    return dial(item.measures[0].value)
+  if (item.category === 'Angles') return dial(item.measures[0].value)
   const i = pics.indexOf(item.id)
   if (i >= 32)
     return `<span role="img" aria-label="${esc(item.name)} illustration" class="shot sprite" style="background-image:url(/time.webp);background-size:400% 200%;background-position:${((i % 4) * 100) / 3}% ${i >= 36 ? 100 : 0}%"></span>`

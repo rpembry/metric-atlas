@@ -102,3 +102,22 @@ test('time comparisons span nanoseconds to days and never treat minutes as metre
   }
   assert.equal(nearest(day, parseMeasure('1440 m')), undefined)
 })
+
+test('angle searches use degrees and preserve minute and second symbols', () => {
+  const corner = { measures: [{ label: 'Angle', value: 90, unit: '°' }] }
+  for (const s of [
+    '90°',
+    '90 degrees',
+    '90deg',
+    '0.25 turn',
+    '100 gon',
+    '5400 arcmin',
+    '324000″',
+    Math.PI / 2 + ' rad',
+  ]) {
+    const target = parseMeasure(s)
+    assert.ok(nearest(corner, target).delta < 1e-9, s)
+  }
+  assert.equal(fmt({ unit: '°', value: 45 }), '45°')
+  assert.equal(nearest(corner, parseMeasure('90 min')), undefined)
+})

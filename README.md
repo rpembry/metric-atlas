@@ -1,6 +1,6 @@
 # Metric Atlas
 
-[Open the atlas](https://metric.synaptogenesis.dev/) to build a feel for metric measurements. Explore 40 references, including eight examples of time, or estimate a quantity in [Practice](https://metric.synaptogenesis.dev/#practice). **Peek imperial** reveals familiar equivalents on demand.
+[Open the atlas](https://metric.synaptogenesis.dev/) to build a feel for metric measurements. Explore 48 references, including eight examples each for [angles](https://metric.synaptogenesis.dev/#angles) and [time](https://metric.synaptogenesis.dev/#time), or estimate a quantity in [Practice](https://metric.synaptogenesis.dev/#practice). **Peek imperial** reveals familiar equivalents on demand.
 
 Try [a circuit board over a credit card](https://metric.synaptogenesis.dev/#compare?a=pcb&b=credit-card&mode=overlay), [a basketball inside a printer’s build space](https://metric.synaptogenesis.dev/#compare?a=basketball&b=p1s&mode=overlay), or [250 ms in frames](https://metric.synaptogenesis.dev/#time?t=250ms&b=display-frame).
 

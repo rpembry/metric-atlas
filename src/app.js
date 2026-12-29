@@ -1,6 +1,7 @@
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/manrope'
 import './style.css'
+import { angles } from './angles.js'
 import catalog from './catalog.json'
 import {
   $,
@@ -61,11 +62,18 @@ const compareLink = (id, withId) =>
       'credit-card',
   })
 const compareButton = (item) =>
-  item.category === 'Time'
-    ? link('#time?a=' + item.id, 'Compare time', 'ScanLine', 'btn primary')
-    : item.dims
-      ? link(compareLink(item.id), 'Compare in 3D', 'Box', 'btn primary')
-      : button('near:' + item.id, 'Find similar', 'Search', 'btn primary')
+  item.category === 'Mine' &&
+  item.measures[0].unit === '°' &&
+  item.measures[0].value >= 0 &&
+  item.measures[0].value <= 360
+    ? link('#angles?angle=' + item.measures[0].value + 'deg', 'Explore angles', 'Aperture', 'btn primary')
+    : item.category === 'Angles'
+      ? link('#angles?a=' + item.id, 'Explore angles', 'Aperture', 'btn primary')
+      : item.category === 'Time'
+        ? link('#time?a=' + item.id, 'Compare time', 'ScanLine', 'btn primary')
+        : item.dims
+          ? link(compareLink(item.id), 'Compare in 3D', 'Box', 'btn primary')
+          : button('near:' + item.id, 'Find similar', 'Search', 'btn primary')
 const allFields = [
   'All',
   'Everyday',
@@ -75,6 +83,7 @@ const allFields = [
   'Nature',
   'Science',
   'Time',
+  'Angles',
   'Personal',
   'Mine',
 ]
@@ -91,7 +100,11 @@ function header() {
           '#' + id,
           label,
           icon,
-          route === id || (id === 'library' && route === 'item') ? 'current' : 'navlink',
+          route === id ||
+            (id === 'compare' && ['angles', 'time'].includes(route)) ||
+            (id === 'library' && route === 'item')
+            ? 'current'
+            : 'navlink',
         ),
       )
       .join('')}</nav>
@@ -110,7 +123,7 @@ function library() {
     ${button('add', 'Add reference', 'Plus', 'btn primary')}</div></div>
     <div class="filters"><div class="filtertabs">${allFields.map((c) => `<button aria-pressed="${category === c}" data-act="filter:${c}">${c}</button>`).join('')}</div>
     <label class="group">${ico('SlidersHorizontal', 16)} <select id="group" aria-label="Measurement type">${options([['', 'All measures'], ...[...new Set(Object.values(units).map((u) => u[0]))].map((g) => [g, g])], group)}</select></label></div>
-    <p id="resultsinfo" class="muted" aria-live="polite" hidden></p><div class="cards" id="cards"></div>
+    <p id="resultsinfo" class="muted" aria-live="polite" hidden></p><div id="explore"></div><div class="cards" id="cards"></div>
   </section>`
   $('#query').oninput = (e) => {
     text = e.target.value
@@ -177,6 +190,21 @@ function cards() {
   $('#resultsinfo').textContent = target
     ? 'Closest to ' + fmt(target) + ' first · includes model dimensions'
     : ''
+  const family = target ? units[target.unit][0] : group || category
+  $('#explore').innerHTML =
+    family === 'Angle' || family === 'Angles'
+      ? link(
+          '#angles' + (target ? '?angle=' + encodeURIComponent(target.value + target.unit) : ''),
+          'Explore angles',
+          'Aperture',
+        )
+      : family === 'Time'
+        ? link(
+            '#time' + (target ? '?t=' + encodeURIComponent(target.value + target.unit) : ''),
+            'Compare time',
+            'ScanLine',
+          )
+        : ''
   $('#cards').innerHTML =
     rows
       .map(
@@ -213,11 +241,18 @@ function detail(o) {
   </div>`
 }
 function practice() {
-  const choices = catalog.filter((i) => i !== previous)
+  const categories = ['All', ...new Set(catalog.map((item) => item.category))]
+  const requested = params.get('category')
+  const selected = categories.includes(requested) ? requested : 'All'
+  const subset = catalog.filter((item) => selected === 'All' || item.category === selected)
+  const choices = subset.length === 1 ? subset : subset.filter((i) => i !== previous)
   const obj = choices[Math.floor(Math.random() * choices.length)]
   previous = obj
   const m = obj.measures[0]
-  app.innerHTML = `<div class="pagehead"><h1>Practice</h1><span class="pill" id="score">${session.right} of ${session.total} within 15%</span></div>
+  app.innerHTML = `<div class="pagehead"><h1>Practice</h1><div class="actions"><select id="topic" aria-label="Practice category" style="width:auto">${options(
+    categories.map((c) => [c, c === 'All' ? 'All categories' : c]),
+    selected,
+  )}</select><span class="pill" id="score">${session.right} of ${session.total} within 15%</span></div></div>
     <div class="detail quiz">
     <div class="picture">${photo(obj)}</div><div class="facts">
     <div class="kicker">Estimate · ${obj.category}</div><h2>${obj.name}</h2>
@@ -225,6 +260,11 @@ function practice() {
     <form id="guess"><label class="estimate"><input required type="number" step="any" id="guessinput" aria-label="Estimate in ${m.unit}" placeholder="Your estimate"><b>${m.unit}</b></label>
     <div class="actions"><button class="btn primary">Check estimate</button>${button('skip', 'Skip', 'Shuffle')}</div></form>
     <div id="answer" aria-live="polite"></div></div></div>`
+  $('#topic').onchange = (e) => {
+    session = { right: 0, total: 0 }
+    location.hash =
+      e.target.value === 'All' ? '#practice' : '#practice?category=' + encodeURIComponent(e.target.value)
+  }
   $('#guess').onsubmit = (e) => {
     e.preventDefault()
     const error = Math.abs($('#guessinput').valueAsNumber - m.value) / Math.abs(m.value)
@@ -317,7 +357,7 @@ async function compare() {
        .join(' × ')} mm</span>
      ${o.id === 'project' ? button('saveproject', 'Save', 'Plus', 'text') : link('#item/' + o.id, 'Details', 'ArrowUpRight', 'text')}</div></div>`
   app.innerHTML = `<div class="pagehead"><h1>Compare in 3D</h1><div class="actions">
-    ${link('#time', 'Compare time', 'ScanLine')}${button('actual', 'Actual size', 'Expand')}
+    ${link('#angles', 'Angles', 'Aperture')}${link('#time', 'Compare time', 'ScanLine')}${button('actual', 'Actual size', 'Expand')}
     ${[a, b].some((i) => i.personal || i.category === 'Mine') ? '' : button('link', 'Copy link', 'Link2')}</div></div>
     <section class="comparepanel"><div class="choices">${choice(a, 'a')}${choice(b, 'b')}</div>
     <div class="stage">
@@ -403,6 +443,7 @@ function show() {
   else if (route === 'compare') compare()
   else if (route === 'practice') practice()
   else if (route === 'time') timeCompare()
+  else if (route === 'angles') angles(items, params, editor)
   else {
     if (route === 'item') {
       location.hash = '#library'
