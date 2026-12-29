@@ -97,11 +97,16 @@ export function imperial({ value, unit }) {
       return q(value, unit) + ' · same unit'
   }
 }
-export const fmt = ({ value, unit }) => num(value) + (['°', '′', '″'].includes(unit) ? '' : ' ') + unit
+export const fmt = ({ value, high, unit }) =>
+  num(value) + (high == null ? '' : '–' + num(high)) + (['°', '′', '″'].includes(unit) ? '' : ' ') + unit
 export function parseMeasure(text) {
-  const match = text.trim().match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(\S+)$/)
+  const match = text
+    .trim()
+    .replace(/^−/, '-')
+    .match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(.+)$/)
   if (!match) return null
   const raw = match[2]
+    .replace(/^(?:(?:deg(?:rees?)?|°)\s*)?c(?:elsius)?$|^℃$/i, '°C')
     .replace(/^(deg|degrees?)$/i, '°')
     .replace(/^radians?$/i, 'rad')
     .replace(/^(turns?|rev)$/i, 'turn')
@@ -116,13 +121,51 @@ export function parseMeasure(text) {
   const unit = Object.keys(units).find((k) => k.toLowerCase() === raw.toLowerCase())
   return unit && Number.isFinite(+match[1]) ? { value: +match[1], unit } : null
 }
+// A sheet's adjacent low and high endpoints represent one inclusive range.
+// Keep individual measurements available on the detail page for reverse search.
+export function readings(item) {
+  if (item.category !== 'Temperature') return item.measures
+  const result = []
+  for (let i = 0; i < item.measures.length; i++) {
+    const m = item.measures[i]
+    const channel = /^(Nozzle|Bed|Chamber) low$/.exec(m.label)?.[1]
+    const next = item.measures[i + 1]
+    if (channel && next?.label === channel + ' high') {
+      result.push({ ...m, label: channel, high: next.value })
+      i++
+    } else result.push(m)
+  }
+  return result
+}
+export function distance(m, value) {
+  return Math.max(m.value - value, value - (m.high ?? m.value), 0)
+}
+export function grade(m, guess) {
+  const gap = distance(m, guess)
+  if (m.unit === '°C') {
+    const band = m.high != null
+    return {
+      ok: gap <= (band ? 0 : 2),
+      feedback:
+        band && !gap ? 'Inside the published range' : num(gap) + (band ? ' °C outside the range' : ' °C off'),
+    }
+  }
+  const error = gap / Math.abs(m.value)
+  return { ok: error <= 0.15, feedback: num(error * 100) + '% off' }
+}
 export function nearest(item, target) {
   const [group, scale] = units[target.unit]
-  const list = item.measures.slice()
+  const list = readings(item).slice()
   item.dims?.forEach((value, i) => list.push({ label: ['Width', 'Depth', 'Height'][i], unit: 'mm', value }))
   return list
     .filter((m) => units[m.unit][0] === group)
-    .map((m) => ({ ...m, delta: Math.abs(m.value * units[m.unit][1] - target.value * scale) }))
+    .map((m) => ({
+      ...m,
+      delta:
+        group === 'Temperature'
+          ? distance(m, target.value)
+          : Math.abs(m.value * units[m.unit][1] - target.value * scale),
+    }))
     .sort((a, b) => a.delta - b.delta)[0]
 }
 export function parseSize(s) {

@@ -7,13 +7,21 @@
 1. In **Library**, press `/` to search by object or quantity. [250 g](https://metric.synaptogenesis.dev/#library?q=250%20g) ranks the closest masses first. Open a card, then select a measurement to find nearby values. **Peek imperial** reveals customary equivalents. **Back to metric** hides them. The footer opens an **Imperial cheat sheet** with US customary equivalents and a conversion field.
 2. Open [Compare](https://metric.synaptogenesis.dev/#compare), choose two objects and switch between **Side by side** and **Overlay**. Use **Top view** for footprints. Drag to rotate and scroll to zoom when WebGL is available. The 2D fallback supports front and top views. Printer models represent nominal build space. Check orientation, excluded areas, brims and supports in the slicer.
 3. For a physical outline, choose **Actual size**. Match a card edge or ruler to the marks, then check the 10 mm line with a ruler. Recalibrate after changing displays or zoom. Use the numbers for fine tolerances.
-4. In [Compare time](https://metric.synaptogenesis.dev/#time), enter a duration such as `10 µs` and choose a reference interval. In [Practice](https://metric.synaptogenesis.dev/#practice), estimate before revealing the answer. Choose a category like [Angles](https://metric.synaptogenesis.dev/#practice?category=Angles) or [Time](https://metric.synaptogenesis.dev/#practice?category=Time) for focused questions. The session score counts guesses within 15% and resets when switching via the category menu.
-
+4. In [Compare time](https://metric.synaptogenesis.dev/#time), enter a duration such as `10 µs` and choose a reference interval.
 5. [Explore angles](https://metric.synaptogenesis.dev/#angles?a=clock-angle&b=right-angle) shows the selected angle in orange against a dashed green reference. Drag the arm, use arrow keys on the slider or enter a value such as `0.25 turn`. Choose **Save angle** to store it locally. Search accepts degrees, radians, turns, gradians, arcminutes and arcseconds.
+6. In [Practice](https://metric.synaptogenesis.dev/#practice), estimate before revealing the answer. Choose [Angles](https://metric.synaptogenesis.dev/#practice?category=Angles), [Time](https://metric.synaptogenesis.dev/#practice?category=Time) or [Temperature](https://metric.synaptogenesis.dev/#practice?category=Temperature) for focused questions. Temperature accepts any value within the product’s stated range or ±2 °C for a single target, including zero and negative values. Other categories use 15%. Switching categories resets the session score.
+
+### Explore temperature
+
+Search **Library** for `215C` or `215 °C`. The atlas has 65 references, including 16 illustrated temperature entries covering five everyday examples, three printer settings and eight filament products. Move the slider from −20 to 320 °C. Select the nearest preset under the slider to see both printers. Use **Peek imperial** for Fahrenheit or **Save locally** to keep a reference.
+
+Compare [ice water at 0 °C](https://metric.synaptogenesis.dev/#temperature?c=0&view=everyday) with [a PLA nozzle at 220 °C](https://metric.synaptogenesis.dev/#temperature?c=220&view=nozzle). Then try the same temperature in two places. On the Creator 5 Pro, the PLA Basic preset uses [a 60 °C bed](https://metric.synaptogenesis.dev/#temperature?c=60&view=bed) after the first layer. The ABS Basic preset uses [a 60 °C chamber](https://metric.synaptogenesis.dev/#temperature?c=60&view=chamber).
+
+Read each temperature in context. A filament range comes from the specific product’s source. A machine maximum is an upper limit shown in the explorer and on the [P1S](https://metric.synaptogenesis.dev/#item/p1s) and [Creator 5 Pro](https://metric.synaptogenesis.dev/#item/creator-5-pro) cards. An OrcaSlicer preset gives settings for a particular profile, layer and build plate.
 
 ### Help with a design
 
-Offer a familiar comparison when scale matters. For example, “An 80 × 50 × 1.6 mm board is 5.6 mm narrower than a credit card. [Overlay the two](https://metric.synaptogenesis.dev/#compare?size=80x50x1.6&b=credit-card&mode=overlay) and choose Top view. Want to save this board as a reference?”
+Agents should proactively offer a familiar comparison and a local save when scale matters. For example, “An 80 × 50 × 1.6 mm board is 5.6 mm narrower than a credit card. [Overlay the two](https://metric.synaptogenesis.dev/#compare?size=80x50x1.6&b=credit-card&mode=overlay) and choose Top view. Want to save this board as a reference?” For a printing question, link directly to the matching temperature and component.
 
 Build links from `https://metric.synaptogenesis.dev/` and a fragment. Use `URLSearchParams` to encode values. Keep private names, measurements and design details out of shared links. For sensitive work, offer a generic comparison and let the user enter the dimensions locally.
 
@@ -25,6 +33,7 @@ Build links from `https://metric.synaptogenesis.dev/` and a fragment. Use `URLSe
 | `#compare?size=80x50x1.6&b=credit-card` | Substitute project dimensions for `a`. Enter width × depth × optional height in mm. |
 | `#angles?angle=45deg&b=right-angle` | Compare any angle from 0° to 360° with the selected reference. |
 | `#time?t=250ms&b=display-frame` | Compare a duration with a Time entry. Use `a=clock-ticks` instead of `t` to compare two entries. |
+| `#temperature?c=220&view=nozzle` | Set `c` in Celsius and choose `everyday`, `nozzle`, `bed` or `chamber`. |
 
 ### Keep an entry on this device
 
@@ -59,11 +68,20 @@ Local objects, measurements and calibration live in browser storage for this sit
 ```
 
 - Use a unique lowercase hyphenated ID. Reserve `project`, `local-` and `personal-` for the app. Use an existing public category from [src/app.js](src/app.js). **Mine** and **Personal** are generated separately.
-- Supply at least one measurement with a readable label, finite numeric value and exact unit key from [src/units.js](src/units.js). The first measurement drives the card and Practice. Choose a nonzero target. For **Time**, lead with a positive duration in `ns`, `µs`, `ms`, `s`, `min`, `h` or `d`.
+- Supply at least one measurement with a readable label, finite numeric value and exact unit key from [src/units.js](src/units.js). The first measurement drives the card and most Practice questions. Temperature questions sample across the entry’s readings. Choose a nonzero target for percentage scoring. For **Time**, lead with a positive duration in `ns`, `µs`, `ms`, `s`, `min`, `h` or `d`.
 - For 3D, supply three positive numbers in `dims` in millimetres, ordered width, depth, height. Choose `box`, `board`, `sphere`, `cylinder` or `printer`. Repeat a sphere’s diameter three times. A cylinder uses diameter, diameter, height. Omit `dims` and `shape` for entries without a meaningful physical model.
 - To add a unit, define its family and multiplier to that family’s base in `units.js`. Check `parseMeasure`, `nearest` and `imperial`, including unit aliases, scaling and customary conversions. Add a regression test and check that temperature offsets or squared and cubed factors are handled correctly.
 
+### Maintain temperature data
+
+- Use category `Temperature` and unit `°C`. Give a single point its actual value, including zero or a negative number. For a product range, use paired labels `Nozzle low` and `Nozzle high`, `Bed low` and `Bed high`, or `Chamber low` and `Chamber high`. Check both endpoints against the exact material variant. Leave unspecified values out.
+- Use `Nozzle maximum`, `Bed maximum` and, where specified, `Chamber maximum` on the matching printer card.
+- [src/presets.js](src/presets.js) pins OrcaSlicer sources for each printer with a 0.4 mm nozzle and textured PEI plate. The nozzle and bed pairs mean `[first layer, later layers]` in °C. Preserve their order even when the second value is lower. When updating the pinned revision, trace inherited settings back to their source profiles and recheck the related catalog examples. Include chamber settings only where supported.
+- Test both search spellings, each explorer view and a local save. In Practice check range endpoints, a guess outside the range and a single target near zero.
+
 ### Illustrations and sources
+
+Temperature entries use `heatTile` in [src/catalog.json](src/catalog.json). The [4 × 4 temperature sheet](public/temperature.webp) is full. Indices run from 0 at top left to 15 at bottom right, left to right across each row. Preserve those assignments. Use a separate `image` file for additional entries.
 
 The generated illustrations have [recorded prompts](public/illustration-prompts.txt). In [src/ui.js](src/ui.js), `pics` maps IDs in row order to two 4 × 4 sheets (`studio.webp`, `studio2.webp`) and one 4 × 2 sheet (`time.webp`). All 40 slots are occupied. **Angles** uses a generated vector diagram from the leading measure in degrees. Give each angle a first value from 0° to 360°. For a new illustration, put a WebP in `public/` and set `"image": "my-object.webp"` on the entry. Use a lowercase hyphenated basename. Optional `aliases` lists alternate search terms. See the Galaxy S26 Ultra entry for an example. Appending only an ID would repeat a time image.
 

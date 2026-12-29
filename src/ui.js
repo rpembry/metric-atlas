@@ -39,6 +39,7 @@ import {
   Footprints,
   Hand,
   MoveHorizontal,
+  Thermometer,
   Link2,
 } from 'lucide'
 import { fmt, imperial } from './units.js'
@@ -82,6 +83,7 @@ const paths = {
   Footprints,
   Hand,
   MoveHorizontal,
+  Thermometer,
   Link2,
 }
 export const $ = (s) => document.querySelector(s)
@@ -110,8 +112,11 @@ export const tool = (action, label, icon) =>
   `<button type="button" data-act="${esc(action)}" class="tool" aria-label="${esc(label)}" title="${esc(label)}">${ico(icon)}</button>`
 export const reveal = () =>
   `<button class="btn reveal" aria-pressed="false" type="button" data-act="imperial">${ico('Eye')}<span>Peek imperial</span></button>`
-export const measure = (m) =>
-  `<span class="metric">${esc(fmt(m))}</span><span class="imp">≈ ${esc(imperial(m))}</span>`
+export const measure = (m) => {
+  const familiar =
+    m.high == null ? imperial(m) : imperial(m).replace(' °F', '') + '–' + imperial({ ...m, value: m.high })
+  return `<span class="metric">${esc(fmt(m))}</span><span class="imp">≈ ${esc(familiar)}</span>`
+}
 export const pics =
   'basketball credit-card aa-battery tennis-ball mug pcb apple baseball water-bottle pencil dice usb-c paper soda-can brick filament p1s creator-5-pro penny water-cube kettle wrench hanging-mass bicycle atmosphere moon resistor copper-trace pin-header hair marathon aluminum-cube light-pulse clock-ticks camera-shutter display-frame thunder kitchen-timer soccer-match day'.split(
     ' ',
@@ -128,6 +133,10 @@ export function photo(item) {
   )
     return dial(item.measures[0].value)
   if (item.category === 'Angles') return dial(item.measures[0].value)
+  if (Number.isInteger(item.heatTile)) {
+    const tile = item.heatTile
+    return `<span role="img" aria-label="${esc(item.name)} illustration" class="shot sprite" style="background-image:url(/temperature.webp);background-position:${((tile % 4) * 100) / 3}% ${(Math.floor(tile / 4) * 100) / 3}%"></span>`
+  }
   const i = pics.indexOf(item.id)
   if (i >= 32)
     return `<span role="img" aria-label="${esc(item.name)} illustration" class="shot sprite" style="background-image:url(/time.webp);background-size:400% 200%;background-position:${((i % 4) * 100) / 3}% ${i >= 36 ? 100 : 0}%"></span>`

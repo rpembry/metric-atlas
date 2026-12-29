@@ -361,7 +361,9 @@
       { "label": "Machine width", "value": 389, "unit": "mm" },
       { "label": "Machine depth", "value": 389, "unit": "mm" },
       { "label": "Machine height", "value": 458, "unit": "mm" },
-      { "label": "Machine mass", "value": 12.95, "unit": "kg" }
+      { "label": "Machine mass", "value": 12.95, "unit": "kg" },
+      { "label": "Nozzle maximum", "value": 300, "unit": "°C" },
+      { "label": "Bed maximum", "value": 100, "unit": "°C" }
     ],
     "source": {
       "title": "Bambu Lab · P1S quick start guide, pp. 13–14",
@@ -386,7 +388,10 @@
       { "label": "Machine width", "value": 441, "unit": "mm" },
       { "label": "Machine depth", "value": 411, "unit": "mm" },
       { "label": "Machine height", "value": 460, "unit": "mm" },
-      { "label": "Machine mass", "value": 18, "unit": "kg" }
+      { "label": "Machine mass", "value": 18, "unit": "kg" },
+      { "label": "Nozzle maximum", "value": 320, "unit": "°C" },
+      { "label": "Bed maximum", "value": 120, "unit": "°C" },
+      { "label": "Chamber maximum", "value": 65, "unit": "°C" }
     ],
     "source": {
       "title": "Flashforge · Creator 5 Pro specifications",
@@ -937,5 +942,378 @@
       "url": "https://openstax.org/books/precalculus/pages/5-1-angles"
     },
     "note": "A wheel’s circumference is 2π times its radius. A full revolution sweeps out 2π radians even though the final heading matches the starting heading."
+  },
+  {
+    "id": "pla-nozzle",
+    "name": "PLA nozzle · P1S",
+    "category": "Temperature",
+    "heatTile": 5,
+    "aliases": [
+      "3D printing",
+      "hot end",
+      "hotend",
+      "Bambu Lab",
+      "slicer"
+    ],
+    "description": "A PLA nozzle at this setting is 120 °C above boiling water at sea level. The matching bed is 165 °C cooler.",
+    "measures": [
+      { "label": "Nozzle · first layer", "value": 220, "unit": "°C" },
+      { "label": "Nozzle · later layers", "value": 220, "unit": "°C" }
+    ],
+    "source": {
+      "title": "OrcaSlicer · Generic PLA",
+      "url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/35a50fd39bcd287c49a86a6432d38be623008f4f/resources/profiles/BBL/filament/Generic%20PLA.json"
+    },
+    "note": "OrcaSlicer’s Generic PLA preset for a 0.4 mm nozzle and textured PEI uses the same nozzle temperature throughout. These are example settings. Check your own filament and profile."
+  },
+  {
+    "id": "pei-bed",
+    "name": "PLA bed · Creator 5 Pro",
+    "category": "Temperature",
+    "heatTile": 6,
+    "aliases": [
+      "3D printing",
+      "build plate",
+      "textured PEI",
+      "Flashforge",
+      "slicer"
+    ],
+    "description": "The plate starts 35 °C above a 20 °C room. After the first layer, the preset raises the bed temperature by 5 °C.",
+    "measures": [
+      { "label": "Bed · first layer", "value": 55, "unit": "°C" },
+      { "label": "Bed · later layers", "value": 60, "unit": "°C" }
+    ],
+    "source": {
+      "title": "OrcaSlicer · Flashforge PLA Basic @FF C5P",
+      "url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/35a50fd39bcd287c49a86a6432d38be623008f4f/resources/profiles/Flashforge/filament/Flashforge%20PLA%20Basic%20%40FF%20C5P.json"
+    },
+    "note": "OrcaSlicer’s Flashforge PLA Basic preset for the Creator 5 Pro with a 0.4 mm nozzle and textured PEI. The bed is the surface the part rests on. Plate choice affects the setting."
+  },
+  {
+    "id": "abs-chamber",
+    "name": "ABS chamber · Creator 5 Pro",
+    "category": "Temperature",
+    "heatTile": 7,
+    "aliases": [
+      "3D printing",
+      "enclosure",
+      "Flashforge",
+      "slicer"
+    ],
+    "description": "The air around the part has a separate setpoint. Here it is 50 °C cooler than the bed and 205 °C cooler than the nozzle on the first layer.",
+    "measures": [
+      { "label": "Chamber setpoint", "value": 60, "unit": "°C" }
+    ],
+    "source": {
+      "title": "OrcaSlicer · Flashforge ABS Basic @FF C5P",
+      "url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/35a50fd39bcd287c49a86a6432d38be623008f4f/resources/profiles/Flashforge/filament/Flashforge%20ABS%20Basic%20%40FF%20C5P.json"
+    },
+    "note": "OrcaSlicer’s Flashforge ABS Basic preset for a 0.4 mm nozzle and textured PEI enables chamber heating. The Creator 5 Pro’s chamber limit is 5 °C higher."
+  },
+  {
+    "id": "freezer",
+    "name": "Kitchen freezer",
+    "category": "Temperature",
+    "heatTile": 0,
+    "aliases": [
+      "frozen",
+      "ice cubes",
+      "cold"
+    ],
+    "description": "The freezer sits 18 °C below the freezing point of water. That gap is nearly the same as the climb from ice water to a 20 °C room.",
+    "measures": [
+      { "label": "Freezer setting", "value": -18, "unit": "°C" }
+    ],
+    "source": {
+      "title": "FDA · Cold storage temperatures",
+      "url": "https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-preventing-listeria-infections"
+    },
+    "note": "This is the FDA’s rounded reference for a household freezer. Air temperature varies as the compressor cycles."
+  },
+  {
+    "id": "ice-water",
+    "name": "Ice water",
+    "category": "Temperature",
+    "heatTile": 3,
+    "aliases": [
+      "freezing",
+      "ice bath",
+      "cold"
+    ],
+    "description": "As ice melts, a well-mixed glass of pure water and ice stays close to zero. Added heat goes into melting the ice.",
+    "measures": [
+      { "label": "Melting point", "value": 0, "unit": "°C" }
+    ],
+    "source": {
+      "title": "NIST · SI units and temperature",
+      "url": "https://www.nist.gov/pml/owm/si-units-temperature"
+    },
+    "note": "The reference assumes pure water and ice in equilibrium at ordinary atmospheric pressure. Dissolved substances can shift the melting point."
+  },
+  {
+    "id": "fridge",
+    "name": "Refrigerator",
+    "category": "Temperature",
+    "heatTile": 1,
+    "aliases": [
+      "fridge",
+      "cold"
+    ],
+    "description": "Just four degrees separate this refrigerator limit from ice water. The freezer reference sits 22 °C below it.",
+    "measures": [
+      { "label": "Upper limit", "value": 4, "unit": "°C" }
+    ],
+    "source": {
+      "title": "FDA · Cold storage temperatures",
+      "url": "https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-preventing-listeria-infections"
+    },
+    "note": "The FDA recommends 4 °C or colder for the refrigerator. This is a rounded upper limit."
+  },
+  {
+    "id": "room-temperature",
+    "name": "Room thermostat",
+    "category": "Temperature",
+    "heatTile": 2,
+    "aliases": [
+      "ambient",
+      "inside",
+      "room temperature"
+    ],
+    "description": "A 20 °C room is one fifth of the way from freezing to boiling on the Celsius scale.",
+    "measures": [
+      { "label": "Room temperature", "value": 20, "unit": "°C" }
+    ],
+    "source": {
+      "title": "NIST · SI units and temperature",
+      "url": "https://www.nist.gov/pml/owm/si-units-temperature"
+    },
+    "note": "NIST uses 20 °C as an approximate room temperature. Each change of 1 °C is a change of 1 K."
+  },
+  {
+    "id": "baking-oven",
+    "name": "Baking oven",
+    "category": "Temperature",
+    "heatTile": 4,
+    "aliases": [
+      "bake",
+      "kitchen",
+      "hot spots"
+    ],
+    "description": "This oven is 77 °C above boiling water at sea level. Even the low end of the PLA Basic nozzle range is another 13 °C higher.",
+    "measures": [
+      { "label": "Moderate oven", "value": 177, "unit": "°C" }
+    ],
+    "source": {
+      "title": "King Arthur Baking · Identifying oven hot spots",
+      "url": "https://www.kingarthurbaking.com/blog/2018/05/15/how-to-identify-oven-hot-spots"
+    },
+    "note": "The example is King Arthur Baking’s moderate oven setting rounded to the nearest degree Celsius. Hot spots can make individual parts of the oven warmer."
+  },
+  {
+    "id": "bambu-pla-basic",
+    "name": "Bambu PLA Basic",
+    "category": "Temperature",
+    "description": "The nozzle range starts 90 °C above the boiling point of water at sea level. The bed stays much cooler.",
+    "color": "#1a8b82",
+    "heatTile": 8,
+    "measures": [
+      { "label": "Nozzle low", "value": 190, "unit": "°C" },
+      { "label": "Nozzle high", "value": 230, "unit": "°C" },
+      { "label": "Bed low", "value": 35, "unit": "°C" },
+      { "label": "Bed high", "value": 45, "unit": "°C" },
+      { "label": "Chamber low", "value": 25, "unit": "°C" },
+      { "label": "Chamber high", "value": 45, "unit": "°C" }
+    ],
+    "source": {
+      "title": "Bambu PLA Basic · Technical data sheet V3.0, pp. 1–2",
+      "url": "https://store.bblcdn.com/s1/default/58b85d0f3db94878854a28fdb8a0006e/Bambu_PLA_Basic_Technical_Data_Sheet.pdf#page=1"
+    },
+    "note": "The sheet lists glue with Cool, High Temperature or Textured PEI plates. The selected plate and slicer profile can change the bed setting.",
+    "aliases": [
+      "3D printing",
+      "filament",
+      "spool"
+    ]
+  },
+  {
+    "id": "bambu-petg-hf",
+    "name": "Bambu PETG HF",
+    "category": "Temperature",
+    "description": "The lowest nozzle temperature here matches the top of the PLA Basic range. The bed range starts 30 °C higher.",
+    "color": "#267998",
+    "heatTile": 9,
+    "measures": [
+      { "label": "Nozzle low", "value": 230, "unit": "°C" },
+      { "label": "Nozzle high", "value": 260, "unit": "°C" },
+      { "label": "Bed low", "value": 65, "unit": "°C" },
+      { "label": "Bed high", "value": 75, "unit": "°C" },
+      { "label": "Chamber low", "value": 35, "unit": "°C" },
+      { "label": "Chamber high", "value": 50, "unit": "°C" }
+    ],
+    "source": {
+      "title": "Bambu PETG HF · Technical data sheet V1.0, pp. 1–2",
+      "url": "https://store.bblcdn.com/ce12d65176a94f1086e6aefa238e62e2.pdf#page=1"
+    },
+    "note": "This edition lists glue with Smooth or Textured PEI plates. Check the plate and slicer profile for this high-flow formulation.",
+    "aliases": [
+      "3D printing",
+      "filament",
+      "spool"
+    ]
+  },
+  {
+    "id": "bambu-abs",
+    "name": "Bambu ABS",
+    "category": "Temperature",
+    "description": "At the upper end of this bed range, pure water would boil at sea level. The chamber stays cooler than the bed.",
+    "color": "#535960",
+    "heatTile": 10,
+    "measures": [
+      { "label": "Nozzle low", "value": 240, "unit": "°C" },
+      { "label": "Nozzle high", "value": 270, "unit": "°C" },
+      { "label": "Bed low", "value": 80, "unit": "°C" },
+      { "label": "Bed high", "value": 100, "unit": "°C" },
+      { "label": "Chamber low", "value": 45, "unit": "°C" },
+      { "label": "Chamber high", "value": 60, "unit": "°C" }
+    ],
+    "source": {
+      "title": "Bambu ABS · Technical data sheet V3.0, p. 1",
+      "url": "https://store.bblcdn.com/s7/default/23b4cf2b83d5470bb96d19970b5f3ae8/Bambu_ABS_Technical_Data_Sheet_V3.pdf#page=1"
+    },
+    "note": "The sheet lists glue with Engineering, High Temperature or Textured PEI plates. The printer and plate profile determine the actual settings.",
+    "aliases": [
+      "3D printing",
+      "filament",
+      "spool"
+    ]
+  },
+  {
+    "id": "bambu-asa",
+    "name": "Bambu ASA",
+    "category": "Temperature",
+    "description": "ASA and ABS share all three temperature ranges here. Bambu also highlights ASA’s resistance to sunlight and weather.",
+    "color": "#457a8b",
+    "heatTile": 11,
+    "measures": [
+      { "label": "Nozzle low", "value": 240, "unit": "°C" },
+      { "label": "Nozzle high", "value": 270, "unit": "°C" },
+      { "label": "Bed low", "value": 80, "unit": "°C" },
+      { "label": "Bed high", "value": 100, "unit": "°C" },
+      { "label": "Chamber low", "value": 45, "unit": "°C" },
+      { "label": "Chamber high", "value": 60, "unit": "°C" }
+    ],
+    "source": {
+      "title": "Bambu ASA · Technical data sheet V3.0, p. 1",
+      "url": "https://store.bblcdn.eu/s8/default/cad72d633f104a1aa80dc6c5937cb642/Bambu_ASA_Technical_Data_Sheet.pdf#page=1"
+    },
+    "note": "The sheet covers standard ASA and lists glue with Engineering, High Temperature or Textured PEI plates. Check the matching slicer profile for each variant.",
+    "aliases": [
+      "3D printing",
+      "filament",
+      "spool"
+    ]
+  },
+  {
+    "id": "bambu-tpu-95a-hf",
+    "name": "Bambu TPU 95A HF",
+    "category": "Temperature",
+    "description": "The bed range spans just 5 °C. Even the lowest nozzle setting is 185 °C above the highest bed setting.",
+    "color": "#9e5f9a",
+    "heatTile": 12,
+    "measures": [
+      { "label": "Nozzle low", "value": 220, "unit": "°C" },
+      { "label": "Nozzle high", "value": 240, "unit": "°C" },
+      { "label": "Bed low", "value": 30, "unit": "°C" },
+      { "label": "Bed high", "value": 35, "unit": "°C" },
+      { "label": "Chamber low", "value": 25, "unit": "°C" },
+      { "label": "Chamber high", "value": 45, "unit": "°C" }
+    ],
+    "source": {
+      "title": "Bambu TPU 95A HF · Technical data sheet V3.0, p. 1",
+      "url": "https://store.bblcdn.com/s6/default/a6ca55f14aa54ddb92679d06df4700ae/Bambu_TPU_95A_HF_Technical_Data_Sheet.pdf#page=1"
+    },
+    "note": "The sheet lists glue with Cool, Engineering, High Temperature or Textured PEI plates. Check the plate profile for this flexible high-flow grade.",
+    "aliases": [
+      "3D printing",
+      "filament",
+      "spool"
+    ]
+  },
+  {
+    "id": "bambu-pc",
+    "name": "Bambu PC",
+    "category": "Temperature",
+    "description": "The polycarbonate bed range straddles the boiling point of water at sea level. The nozzle range starts where PETG HF tops out.",
+    "color": "#5076a3",
+    "heatTile": 13,
+    "measures": [
+      { "label": "Nozzle low", "value": 260, "unit": "°C" },
+      { "label": "Nozzle high", "value": 280, "unit": "°C" },
+      { "label": "Bed low", "value": 90, "unit": "°C" },
+      { "label": "Bed high", "value": 110, "unit": "°C" },
+      { "label": "Chamber low", "value": 45, "unit": "°C" },
+      { "label": "Chamber high", "value": 60, "unit": "°C" }
+    ],
+    "source": {
+      "title": "Bambu PC · Technical data sheet V3.0, p. 1",
+      "url": "https://store.bblcdn.com/s6/default/33b0c34345924c02908f1cb917e244a3/Bambu_PC_Technical_Data_Sheet.pdf#page=1"
+    },
+    "note": "The sheet lists glue with Engineering, High Temperature or Textured PEI plates. Verify the bed limit for your printer and plate before using the upper end of this range.",
+    "aliases": [
+      "3D printing",
+      "filament",
+      "spool",
+      "polycarbonate"
+    ]
+  },
+  {
+    "id": "bambu-pla-silk-plus",
+    "name": "Bambu PLA Silk+",
+    "category": "Temperature",
+    "description": "The nozzle range starts 20 °C higher than PLA Basic. Both technical sheets give the same bed and chamber ranges.",
+    "color": "#b78438",
+    "heatTile": 14,
+    "measures": [
+      { "label": "Nozzle low", "value": 210, "unit": "°C" },
+      { "label": "Nozzle high", "value": 240, "unit": "°C" },
+      { "label": "Bed low", "value": 35, "unit": "°C" },
+      { "label": "Bed high", "value": 45, "unit": "°C" },
+      { "label": "Chamber low", "value": 25, "unit": "°C" },
+      { "label": "Chamber high", "value": 45, "unit": "°C" }
+    ],
+    "source": {
+      "title": "Bambu PLA Silk+ · Technical data sheet V1.0, p. 1",
+      "url": "https://store.bblcdn.com/s7/default/3d4344cb7ecc4daf98a0d53c2fdb39b4/Bambu_PLA_Silk__Technical_Data_Sheet.pdf#page=1"
+    },
+    "note": "The sheet lists Cool Plate SuperTack, Smooth PEI and Textured PEI. It leaves adhesive choice unspecified. Follow the plate instructions and the Silk+ slicer profile.",
+    "aliases": [
+      "3D printing",
+      "filament",
+      "spool"
+    ]
+  },
+  {
+    "id": "flashforge-pla",
+    "name": "Flashforge PLA (Basic)",
+    "category": "Temperature",
+    "description": "The basic Flashforge and Bambu PLA nozzle ranges start at the same temperature. Flashforge lists a wider bed range.",
+    "color": "#da6547",
+    "heatTile": 15,
+    "measures": [
+      { "label": "Nozzle low", "value": 190, "unit": "°C" },
+      { "label": "Nozzle high", "value": 220, "unit": "°C" },
+      { "label": "Bed low", "value": 25, "unit": "°C" },
+      { "label": "Bed high", "value": 60, "unit": "°C" }
+    ],
+    "source": {
+      "title": "Flashforge · PLA Filament Guide, print settings",
+      "url": "https://wiki.flashforge.com/en/Filaments_and_Accessories/PLA"
+    },
+    "note": "The November 2026 guide lists glass, PEI and sticker sheets for the basic PLA variant. Check the plate and slicer profile for the actual bed setting. The table gives no chamber range.",
+    "aliases": [
+      "3D printing",
+      "filament",
+      "spool"
+    ]
   }
 ]

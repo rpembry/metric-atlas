@@ -511,6 +511,7 @@ kbd {
 }
 .filtertabs button {
   flex: none;
+  padding-inline: clamp(7px, calc(3.7vw - 36px), 12px);
 }
 .filtertabs button:hover {
   border-color: #89a39b;
@@ -972,10 +973,7 @@ dialog pre {
     gap: 4%;
   }
 }
-@media (max-width: 900px) {
-  .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+@media (max-width: 1170px) {
   .filters {
     flex-direction: column;
   }
@@ -988,6 +986,11 @@ dialog pre {
   }
   .group {
     align-self: start;
+  }
+}
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .featuretext {
     padding: 28px 0 28px 26px;

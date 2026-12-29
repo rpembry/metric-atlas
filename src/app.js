@@ -2,6 +2,7 @@ import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/manrope'
 import './style.css'
 import { angles } from './angles.js'
+import { temperature, temperatureLink } from './temperature.js'
 import catalog from './catalog.json'
 import {
   $,
@@ -21,7 +22,7 @@ import {
   options,
   copy,
 } from './ui.js'
-import { num, units, fmt, imperial, parseMeasure, nearest, parseSize } from './units.js'
+import { num, units, fmt, imperial, parseMeasure, nearest, parseSize, readings, grade } from './units.js'
 import { baselines, showProfile } from './profile.js'
 import { actual } from './actual.js'
 import { add } from './add.js'
@@ -62,19 +63,17 @@ const compareLink = (id, withId) =>
       }[id] ||
       'credit-card',
   })
-const compareButton = (item) =>
-  item.category === 'Mine' &&
-  item.measures[0].unit === '°' &&
-  item.measures[0].value >= 0 &&
-  item.measures[0].value <= 360
-    ? link('#angles?angle=' + item.measures[0].value + 'deg', 'Explore angles', 'Aperture', 'btn primary')
-    : item.category === 'Angles'
-      ? link('#angles?a=' + item.id, 'Explore angles', 'Aperture', 'btn primary')
-      : item.category === 'Time'
-        ? link('#time?a=' + item.id, 'Compare time', 'ScanLine', 'btn primary')
-        : item.dims
-          ? link(compareLink(item.id), 'Compare in 3D', 'Box', 'btn primary')
-          : button('near:' + item.id, 'Find similar', 'Search', 'btn primary')
+function compareButton(item) {
+  const first = item.measures[0]
+  const primary = 'btn primary'
+  if (item.category === 'Mine' && first.unit === '°' && first.value >= 0 && first.value <= 360)
+    return link('#angles?angle=' + first.value + 'deg', 'Explore angles', 'Aperture', primary)
+  if (item.category === 'Angles') return link('#angles?a=' + item.id, 'Explore angles', 'Aperture', primary)
+  if (item.category === 'Time') return link('#time?a=' + item.id, 'Compare time', 'ScanLine', primary)
+  if (item.dims) return link(compareLink(item.id), 'Compare in 3D', 'Box', primary)
+  if (first.unit === '°C') return link(temperatureLink(item), 'Compare temperatures', 'Thermometer', primary)
+  return button('near:' + item.id, 'Find similar', 'Search', primary)
+}
 const allFields = [
   'All',
   'Everyday',
@@ -85,6 +84,7 @@ const allFields = [
   'Science',
   'Time',
   'Angles',
+  'Temperature',
   'Personal',
   'Mine',
 ]
@@ -102,7 +102,7 @@ function header() {
           label,
           icon,
           route === id ||
-            (id === 'compare' && ['angles', 'time'].includes(route)) ||
+            (id === 'compare' && ['angles', 'time', 'temperature'].includes(route)) ||
             (id === 'library' && route === 'item')
             ? 'current'
             : 'navlink',
@@ -162,7 +162,7 @@ function cards() {
   let rows = items
     .filter((i) => category === 'All' || category === i.category)
     .map((i) => {
-      let data = i.measures
+      let data = readings(i)
       if (group) data = data.filter((m) => units[m.unit][0] === group)
       const match = target ? nearest(i, target) : data[0]
       if (!match || !data.length || (group && units[match.unit][0] !== group)) return null
@@ -184,16 +184,26 @@ function cards() {
           .includes(query)
       )
         return null
-      return { i, match }
+      return {
+        i,
+        match: !target && query ? data.find((m) => m.label.toLowerCase().includes(query)) || match : match,
+      }
     })
     .filter(Boolean)
   if (target) rows.sort((a, b) => a.match.delta - b.match.delta)
   $('#count').textContent = rows.length
   $('#resultsinfo').hidden = !target
-  $('#resultsinfo').textContent = target
-    ? 'Closest to ' + fmt(target) + ' first · includes model dimensions'
-    : ''
   const family = target ? units[target.unit][0] : group || category
+  $('#resultsinfo').textContent = target
+    ? 'Closest to ' +
+      fmt(target) +
+      ' first' +
+      (family === 'Temperature'
+        ? ' · includes matching ranges'
+        : family === 'Length'
+          ? ' · includes model dimensions'
+          : '')
+    : ''
   $('#explore').innerHTML =
     family === 'Angle' || family === 'Angles'
       ? link(
@@ -207,7 +217,9 @@ function cards() {
             'Compare time',
             'ScanLine',
           )
-        : ''
+        : family === 'Temperature' || (query && rows.some(({ i }) => i.category === 'Temperature'))
+          ? `<div class="actions">${link('#temperature' + (target ? '?c=' + target.value : ['chamber', 'bed', 'nozzle'].includes(query) ? '?view=' + query : ''), 'Compare temperatures', 'Thermometer', 'btn primary')}${link('#practice?category=Temperature', 'Practice temperatures', 'GraduationCap')}</div>`
+          : ''
   $('#cards').innerHTML =
     rows
       .map(
@@ -234,7 +246,7 @@ function detail(o) {
     <div class="picture">${photo(o)}</div>
     <div class="facts"><div class="kicker">${esc(o.category)}</div><h1>${esc(o.name)}</h1>
       <p>${esc(o.description)}</p>
-      <div class="actions">${compareButton(o)}${o.dims ? button('actual', 'Actual size', 'Expand') : ''}${reveal()}</div>
+      <div class="actions">${compareButton(o)}${o.dims ? button('actual', 'Actual size', 'Expand') : ''}${o.shape === 'printer' || o.id === 'filament' ? link('#temperature', 'Print temperatures', 'Thermometer') : ''}${reveal()}</div>
       <div class="measurelist">${o.measures.map((m, index) => `<button data-act="near:${o.id}:${index}" title="Find similar measurements"><span>${esc(m.label)}</span><b>${measure(m)}</b>${ico('Search', 15)}</button>`).join('')}</div>
       <p class="muted small">${esc(o.note)}</p>
       ${source?.url?.startsWith('https://') ? `<a class="ref" href="${esc(source.url)}" rel="noopener noreferrer" target="_blank">${esc(source.title)} ${ico('ExternalLink', 14)}</a>` : `<small>${esc(source?.title || 'Local reference')}</small>`}
@@ -251,15 +263,21 @@ function practice() {
   const choices = subset.length === 1 ? subset : subset.filter((i) => i !== previous)
   const obj = choices[Math.floor(Math.random() * choices.length)]
   previous = obj
-  const m = obj.measures[0]
+  const candidates = readings(obj)
+  const m =
+    obj.category === 'Temperature' ? candidates[Math.floor(Math.random() * candidates.length)] : candidates[0]
+  const prompt =
+    m.high != null
+      ? `Guess a ${m.label.toLowerCase()} temperature inside the manufacturer’s range in °C.`
+      : `Estimate the ${m.label.toLowerCase().replace(' · ', ' for the ')} in ${m.unit}. Aim for a guess within ${m.unit === '°C' ? '2 °C' : '15%'} of this reference.`
   app.innerHTML = `<div class="pagehead"><h1>Practice</h1><div class="actions"><select id="topic" aria-label="Practice category" style="width:auto">${options(
     categories.map((c) => [c, c === 'All' ? 'All categories' : c]),
     selected,
-  )}</select><span class="pill" id="score">${session.right} of ${session.total} within 15%</span></div></div>
+  )}</select><span class="pill" id="score">${session.right} of ${session.total} correct</span></div></div>
     <div class="detail quiz">
     <div class="picture">${photo(obj)}</div><div class="facts">
     <div class="kicker">Estimate · ${obj.category}</div><h2>${obj.name}</h2>
-    <p>Estimate the ${m.label.toLowerCase()} in ${m.unit}. Aim for a guess within 15% of this reference.</p>
+    <p>${esc(prompt)}</p>
     <form id="guess"><label class="estimate"><input required type="number" step="any" id="guessinput" aria-label="Estimate in ${m.unit}" placeholder="Your estimate"><b>${m.unit}</b></label>
     <div class="actions"><button class="btn primary">Check estimate</button>${button('skip', 'Skip', 'Shuffle')}</div></form>
     <div id="answer" aria-live="polite"></div></div></div>`
@@ -270,13 +288,13 @@ function practice() {
   }
   $('#guess').onsubmit = (e) => {
     e.preventDefault()
-    const error = Math.abs($('#guessinput').valueAsNumber - m.value) / Math.abs(m.value)
+    const { ok, feedback } = grade(m, $('#guessinput').valueAsNumber)
     session.total++
-    if (error <= 0.15) session.right++
+    if (ok) session.right++
     $('#guess').hidden = true
-    $('#score').textContent = `${session.right} of ${session.total} within 15%`
+    $('#score').textContent = `${session.right} of ${session.total} correct`
     $('#answer').innerHTML =
-      `<div class="inset"><b>${error <= 0.15 ? 'Within range!' : 'Keep practicing'} · ${num(error * 100)}% off</b><h2>${fmt(m)}</h2>${esc(obj.description)}</div><div class="actions">${button('skip', 'Next estimate', 'ArrowRight', 'btn primary')}${link('#item/' + obj.id, 'Explore', 'BookOpen')}</div>`
+      `<div class="inset"><b>${ok ? 'Correct!' : 'Keep practicing'} · ${feedback}</b><h2>${fmt(m)}</h2>${esc(obj.description)}</div><div class="actions">${button('skip', 'Next estimate', 'ArrowRight', 'btn primary')}${link('#item/' + obj.id, 'Explore', 'BookOpen')}</div>`
     $('#answer button').focus()
   }
 }
@@ -360,7 +378,7 @@ async function compare() {
        .join(' × ')} mm</span>
      ${o.id === 'project' ? button('saveproject', 'Save', 'Plus', 'text') : link('#item/' + o.id, 'Details', 'ArrowUpRight', 'text')}</div></div>`
   app.innerHTML = `<div class="pagehead"><h1>Compare in 3D</h1><div class="actions">
-    ${link('#angles', 'Angles', 'Aperture')}${link('#time', 'Compare time', 'ScanLine')}${button('actual', 'Actual size', 'Expand')}
+    ${link('#angles', 'Angles', 'Aperture')}${link('#time', 'Compare time', 'ScanLine')}${link('#temperature', 'Temperature', 'Thermometer')}${button('actual', 'Actual size', 'Expand')}
     ${[a, b].some((i) => i.personal || i.category === 'Mine') ? '' : button('link', 'Copy link', 'Link2')}</div></div>
     <section class="comparepanel"><div class="choices">${choice(a, 'a')}${choice(b, 'b')}</div>
     <div class="stage">
@@ -446,6 +464,7 @@ function show() {
   else if (route === 'compare') compare()
   else if (route === 'practice') practice()
   else if (route === 'time') timeCompare()
+  else if (route === 'temperature') temperature(catalog, params, editor)
   else if (route === 'angles') angles(items, params, editor)
   else {
     if (route === 'item') {
@@ -598,6 +617,8 @@ function cheatSheet() {
     '250 mL',
     '1 L',
     '20 °C',
+    '60 °C',
+    '220 °C',
     '100 km/h',
     '100 kPa',
     '1 N·m',

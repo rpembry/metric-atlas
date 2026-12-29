@@ -1,0 +1,479 @@
+.thermal {
+  font-variant-numeric: tabular-nums;
+  --warm: #b6420b;
+}
+.heat-main,
+.heat-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.76fr) minmax(0, 1fr);
+  gap: 20px;
+  scroll-margin-top: 14px;
+}
+.heat-control,
+.heat-panel,
+.heat-printer {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(18px, 2vw, 28px);
+  background: white;
+}
+.heat-control {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, #fbeddf, #fffaf1);
+}
+.heat-control[data-hue='mild'] {
+  background: linear-gradient(155deg, #e4efe4, #f8faf4);
+}
+.heat-control[data-hue='cold'] {
+  background: linear-gradient(155deg, #e0eef8, #f4fafb);
+}
+.heat-focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  margin: 6px 0;
+}
+.heat-focus > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#heat-art {
+  width: 39%;
+  flex: none;
+  mix-blend-mode: multiply;
+}
+#heat-value {
+  font-size: clamp(38px, 4.5vw, 66px);
+  letter-spacing: -0.065em;
+}
+#heat-kelvin,
+#heat-f {
+  font-size: 18px;
+  font-weight: 600;
+  margin-right: 10px;
+}
+#heat-kelvin {
+  color: var(--muted);
+  display: inline;
+}
+#heat-slider {
+  appearance: none;
+  padding: 0;
+  border: none;
+  margin: 0;
+  cursor: ew-resize;
+  height: 36px;
+  background: linear-gradient(90deg, #357fc6, #62b698 18%, #e2ac3a 45%, #e6712e 68%, #a3331e) center / 100%
+    9px no-repeat;
+}
+#heat-slider::-webkit-slider-thumb {
+  appearance: none;
+  background: white;
+  border: 3px solid var(--ink);
+  box-shadow: 0 3px 6px #18301f30;
+  height: 23px;
+  width: 23px;
+  border-radius: 50%;
+}
+#heat-slider::-moz-range-thumb {
+  background: white;
+  border: 3px solid var(--ink);
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+}
+.heat-ends {
+  display: flex;
+  justify-content: space-between;
+  font: 600 13px var(--mono);
+  color: var(--muted);
+}
+#heat-delta {
+  font-weight: 650;
+  font-size: 18px;
+  margin: 16px 0;
+}
+#heat-form {
+  display: flex;
+  gap: 9px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+#near-profile {
+  color: var(--green);
+  align-self: start;
+  font-weight: 630;
+  text-align: left;
+  font-size: 14px;
+  margin: -6px 0 14px;
+}
+#near-profile:hover {
+  text-decoration: underline;
+}
+.heat-hardware h2 {
+  scroll-margin-top: 20px;
+}
+#heat-form label {
+  margin: 0;
+  flex: 1 0 85px;
+}
+#heat-form input {
+  height: 43px;
+}
+.heat-stops {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 23px;
+}
+.heat-stops button {
+  display: grid;
+  justify-items: center;
+  font-size: 14px;
+  font-weight: 680;
+  padding: 6px 1px;
+  background: #ffffffb5;
+  border: 1px solid #192d2715;
+  border-radius: 12px;
+}
+.heat-stops button:hover {
+  border-color: var(--green);
+}
+.heat-stops .shot {
+  width: min(100%, 62px);
+  mix-blend-mode: multiply;
+}
+.heat-tabs {
+  display: flex;
+  background: #edf1ec;
+  padding: 4px;
+  border-radius: 12px;
+}
+.heat-tabs button {
+  flex: 1;
+  padding: 9px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.heat-tabs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+#heat-hint,
+#heat-summary,
+.heat-hardware p {
+  margin: 14px 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+#heat-summary {
+  margin: 12px 0 0;
+  font-weight: 630;
+  color: var(--green);
+}
+#heat-axis,
+.heat-row {
+  display: grid;
+  grid-template-columns: minmax(167px, 36%) minmax(0, 1fr) 120px;
+  gap: 12px;
+  align-items: center;
+  text-align: right;
+}
+#heat-axis {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-bottom: 6px;
+}
+#heat-axis div {
+  display: flex;
+  justify-content: space-between;
+}
+#heat-axis > span:first-child,
+.heat-row > span:first-child {
+  text-align: left;
+}
+.heat-row {
+  min-height: 48px;
+  border-top: 1px solid #edf0eb;
+  font-size: 14px;
+  font-weight: 565;
+}
+.heat-row > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.heat-row .shot {
+  width: 36px;
+  flex: none;
+  mix-blend-mode: multiply;
+}
+.heat-row:hover {
+  background: #f6f8f3;
+}
+.heat-row:hover > span:first-child {
+  text-decoration: underline;
+}
+.heat-row.match {
+  color: var(--warm);
+}
+.heat-track {
+  position: relative;
+  border-radius: 5px;
+  height: 7px;
+  background: #edf1ec;
+}
+.heat-track i {
+  position: absolute;
+  background: #488778;
+  min-width: 7px;
+  height: 100%;
+  border-radius: 8px;
+}
+.match .heat-track i {
+  background: var(--warm);
+}
+#heat-chart:not(.outside) .heat-track:after {
+  content: '';
+  position: absolute;
+  width: 2px;
+  top: -13px;
+  bottom: -13px;
+  left: var(--mark);
+  background: #d65419;
+  box-shadow: 0 0 0 1px #ffffffaf;
+}
+.heat-hardware {
+  margin-top: 34px;
+}
+.heat-hardware a:not(.machine) {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.heat-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.heat-printer {
+  padding: 20px;
+}
+.machine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.machine .shot {
+  width: 67px;
+}
+.heat-limits {
+  border-radius: 12px;
+  background: #edf4ee;
+  margin: 15px 0 20px;
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+.heat-limits small,
+.heat-limits strong {
+  display: block;
+}
+.heat-limits small {
+  color: var(--muted);
+}
+.heat-limits strong {
+  font-size: 18px;
+}
+.heat-printer table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+.heat-printer caption {
+  text-align: left;
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+.heat-printer td,
+.heat-printer th {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.heat-printer th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+.heat-printer thead th {
+  font-size: 13px;
+  color: var(--muted);
+}
+.heat-printer td button:hover {
+  text-decoration: underline;
+  color: var(--warm);
+}
+.heat-printer td button {
+  padding: 4px 0;
+}
+@media (max-width: 1220px) {
+  .heat-main {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+  #heat-axis,
+  .heat-row {
+    grid-template-columns: 168px minmax(0, 1fr) 106px;
+    gap: 7px;
+  }
+  .heat-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1000px) {
+  .heat-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #heat-art {
+    width: min(32%, 144px);
+  }
+  .heat-stops .shot {
+    width: 48px;
+  }
+  #heat-value {
+    font-size: clamp(38px, 7vw, 60px);
+  }
+  .heat-stops button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+}
+@media (max-width: 620px) {
+  .thermal .actions {
+    gap: 6px;
+  }
+  .thermal .btn {
+    padding: 11px 9px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .heat-control,
+  .heat-panel,
+  .heat-printer {
+    padding: 15px;
+  }
+  #heat-form input {
+    height: 40px;
+  }
+  .heat-stops button {
+    display: grid;
+    font-size: 13px;
+    gap: 1px;
+  }
+  .heat-stops {
+    gap: 5px;
+    margin-top: 15px;
+  }
+  #heat-delta {
+    font-size: 16px;
+    margin: 12px 0;
+  }
+  #heat-kelvin,
+  #heat-f {
+    font-size: 15px;
+  }
+  .heat-tabs button {
+    padding: 10px 3px;
+    font-size: 13px;
+  }
+  .heat-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 6px;
+    padding: 7px 0 12px;
+  }
+  .heat-row .shot {
+    width: 31px;
+  }
+  .heat-track {
+    grid-area: 2 / 1 / 3 / -1;
+    margin-top: 5px;
+  }
+  #heat-chart:not(.outside) .heat-track:after {
+    top: -5px;
+    bottom: -5px;
+  }
+  #heat-axis {
+    display: block;
+    padding: 0;
+  }
+  #heat-axis > span {
+    display: none;
+  }
+  .heat-printer thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .heat-printer tr {
+    display: block;
+    border-top: 1px solid var(--line);
+    padding: 8px 0;
+  }
+  .heat-printer th,
+  .heat-printer td {
+    border: 0;
+    display: flex;
+    padding: 2px 0;
+    align-items: center;
+    gap: 6px;
+  }
+  .heat-printer td:before {
+    content: attr(data-label);
+    margin-right: auto;
+    color: var(--muted);
+  }
+  .heat-limits strong {
+    font-size: 15px;
+  }
+  .heat-limits small {
+    font-size: 12px;
+  }
+  .heat-printer td button {
+    padding: 6px 0;
+  }
+}
+@media (max-width: 395px) {
+  .thermal .btn svg {
+    display: none;
+  }
+  .thermal .btn {
+    font-size: 12px;
+    padding: 10px 6px;
+  }
+  #heat-form {
+    gap: 6px;
+  }
+  #heat-form label {
+    flex-basis: 68px;
+  }
+  .heat-row {
+    font-size: 13px;
+  }
+  .heat-tabs button {
+    font-size: 12px;
+  }
+  .heat-limits {
+    padding: 10px 5px;
+  }
+  .heat-limits strong {
+    font-size: 14px;
+  }
+}
