@@ -117,6 +117,8 @@ export const pics =
     ' ',
   )
 export function photo(item) {
+  if (item.image && /^[a-z0-9-]+\.webp$/.test(item.image))
+    return `<img class="shot" src="/${item.image}" alt="${esc(item.name)} illustration">`
   if (
     item.category === 'Mine' &&
     !item.photo &&

@@ -163,3 +163,20 @@ test('profiles reject unrelated fields, blank names and invalid lengths', () => 
   ])
     assert.ok(!validProfile(invalid))
 })
+
+test('Galaxy S26 Ultra body measurements refer to the unadorned rectangular envelope', () => {
+  const phone = item('galaxy-s26-ultra')
+  assert.deepEqual(phone.dims, [78.1, 163.6, 7.9])
+  assert.equal(value(phone, 'Mass', 'g'), 214)
+  assert.equal(
+    value(phone, 'Body bounding box', 'cm³'),
+    +(phone.dims.reduce((n, d) => n * d, 1) / 1000).toFixed(2),
+  )
+  for (const entry of catalog.filter((i) => i.image)) {
+    assert.match(entry.image, /^[a-z0-9-]+\.webp$/)
+    assert.equal(
+      readFileSync(new URL('../public/' + entry.image, import.meta.url)).toString('ascii', 8, 12),
+      'WEBP',
+    )
+  }
+})

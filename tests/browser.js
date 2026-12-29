@@ -20,7 +20,7 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
   await page.goto(base)
   await at('.card').first().waitFor()
-  assert.ok((await at('.card').count()) >= 51)
+  assert.ok((await at('.card').count()) >= 52)
   assert.equal(await at('.stats .imp').first().isVisible(), false)
   await at('.reveal').hover()
   assert.equal(await at('.stats .imp').first().isVisible(), true)
@@ -30,6 +30,15 @@ try {
   await at('#cheatinput').fill('25.4 mm')
   assert.equal(await at('#converted').innerText(), '25.4 mm ≈ 1 in')
   await action('close')
+  await at('#query').fill('Galaxy Ultra S26')
+  assert.equal(await at('.card').count(), 1)
+  assert.ok(
+    await at('.card img').evaluate(async (img) => {
+      await img.decode()
+      return img.naturalWidth > 0
+    }),
+  )
+  await at('#query').fill('')
   await action('next')
   assert.match(await at('h1').innerText(), /Circuit board/)
   await action('filter:Time')

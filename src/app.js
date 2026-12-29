@@ -52,6 +52,7 @@ const compareLink = (id, withId) =>
       withId ||
       {
         basketball: 'p1s',
+        'galaxy-s26-ultra': 'pcb',
         p1s: 'basketball',
         'creator-5-pro': 'basketball',
         'credit-card': 'pcb',
@@ -172,6 +173,8 @@ function cards() {
           i.name +
           ' ' +
           i.id +
+          ' ' +
+          (i.aliases || []).join(' ') +
           ' ' +
           i.category +
           ' ' +

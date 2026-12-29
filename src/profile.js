@@ -63,7 +63,7 @@ export function showProfile(refresh) {
         )
         .join('') || 'No measurements yet.'
     }</div>
-    ${id === 'randall' ? `<p class="muted small">${note}</p><p class="small">Randall’s printers &nbsp; <a href="#item/p1s">Bambu Lab P1S</a> · <a href="#item/creator-5-pro">Creator 5 Pro</a></p>` : ''}
+    ${id === 'randall' ? `<p class="muted small">${note}</p><p class="small">Equipment &nbsp; <a href="#item/galaxy-s26-ultra">Galaxy S26 Ultra</a> · <a href="#item/p1s">Bambu Lab P1S</a> · <a href="#item/creator-5-pro">Creator 5 Pro</a></p>` : ''}
     <button class="btn" id="usepublic">Use this profile</button>
   </div>
   <form id="mine"><h3>Use my measurements</h3><p class="muted small">Fill in any fields you know. Your browser keeps them in localStorage until you clear them or switch to a public profile.</p>

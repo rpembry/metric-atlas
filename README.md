@@ -1,8 +1,8 @@
 # Metric Atlas
 
-[Open the atlas](https://metric.synaptogenesis.dev/) to build a feel for metric measurements. Explore 48 references, including eight examples each for [angles](https://metric.synaptogenesis.dev/#angles) and [time](https://metric.synaptogenesis.dev/#time), or estimate a quantity in [Practice](https://metric.synaptogenesis.dev/#practice). **Peek imperial** reveals familiar equivalents on demand.
+[Open the atlas](https://metric.synaptogenesis.dev/) to build a feel for metric measurements. Explore 49 references, including eight examples each for [angles](https://metric.synaptogenesis.dev/#angles) and [time](https://metric.synaptogenesis.dev/#time), or estimate a quantity in [Practice](https://metric.synaptogenesis.dev/#practice). **Peek imperial** reveals familiar equivalents on demand.
 
-Try [a circuit board over a credit card](https://metric.synaptogenesis.dev/#compare?a=pcb&b=credit-card&mode=overlay), [a basketball inside a printer’s build space](https://metric.synaptogenesis.dev/#compare?a=basketball&b=p1s&mode=overlay), or [250 ms in frames](https://metric.synaptogenesis.dev/#time?t=250ms&b=display-frame).
+Try [a Galaxy S26 Ultra next to a board](https://metric.synaptogenesis.dev/#compare?a=galaxy-s26-ultra&b=pcb), [a circuit board over a credit card](https://metric.synaptogenesis.dev/#compare?a=pcb&b=credit-card&mode=overlay), [a basketball inside a printer’s build space](https://metric.synaptogenesis.dev/#compare?a=basketball&b=p1s&mode=overlay), or [250 ms in frames](https://metric.synaptogenesis.dev/#time?t=250ms&b=display-frame).
 
 **Add reference** and **My measurements** save in your current browser. The site and GitHub contributions are public. See the [runbook](RUNBOOK.md) for comparison links, new objects, optional public profiles, verification and recovery.
 

@@ -153,11 +153,11 @@ function model(item) {
   } else if (['basketball', 'tennis-ball', 'baseball'].includes(id)) {
     const ball = add(new T.SphereGeometry(0.5, 96, 64), '#ffffff', 0, 0.5, 0, ballSurface(id))
     ball.rotation.set(-0.18, 0.19, -0.19)
-  } else if (id === 'credit-card') {
+  } else if (id === 'credit-card' || id === 'galaxy-s26-ultra') {
     const path = new T.Shape()
     const a = 0.5,
       b = (0.5 * d) / w,
-      r = 0.037
+      r = id === 'credit-card' ? 0.037 : 0.085
     path.moveTo(-a + r, -b)
     path.lineTo(a - r, -b).quadraticCurveTo(a, -b, a, -b + r)
     path.lineTo(a, b - r).quadraticCurveTo(a, b, a - r, b)
@@ -165,31 +165,66 @@ function model(item) {
     path.lineTo(-a, -b + r).quadraticCurveTo(-a, -b, -a + r, -b)
     const card = new T.ExtrudeGeometry(path, { depth: 1, bevelEnabled: false })
     card.rotateX(-Math.PI / 2).scale(1, 1, w / d)
-    const face = texture(512, 320, (ctx) => {
-      ctx.fillStyle = color
-      ctx.fillRect(0, 0, 512, 320)
-      ctx.fillStyle = '#dcbc70'
-      ctx.beginPath()
-      ctx.roundRect(55, 128, 76, 62, 9)
-      ctx.fill()
-      ctx.lineWidth = 2
-      ctx.strokeStyle = '#9d793a'
-      ctx.beginPath()
-      for (const x of [80, 106]) {
-        ctx.moveTo(x, 128)
-        ctx.lineTo(x, 190)
-      }
-      for (const y of [148, 169]) {
-        ctx.moveTo(55, y)
-        ctx.lineTo(80, y)
-        ctx.moveTo(106, y)
-        ctx.lineTo(131, y)
-      }
-      ctx.stroke()
-    })
+    const face =
+      id === 'galaxy-s26-ultra'
+        ? texture(512, 1072, (ctx) => {
+            ctx.fillStyle = '#20212c'
+            ctx.fillRect(0, 0, 512, 1072)
+            const glow = ctx.createLinearGradient(0, 0, 512, 1072)
+            for (const [at, color] of [
+              [0, '#111141'],
+              [0.36, '#4a39af'],
+              [0.46, '#a598ff'],
+              [0.48, '#101543'],
+              [1, '#5584cd'],
+            ])
+              glow.addColorStop(at, color)
+            ctx.fillStyle = glow
+            ctx.beginPath()
+            ctx.roundRect(12, 12, 488, 1048, 34)
+            ctx.fill()
+            ctx.fillStyle = '#08091a'
+            ctx.beginPath()
+            ctx.arc(256, 37, 10, 0, tau)
+            ctx.fill()
+          })
+        : texture(512, 320, (ctx) => {
+            ctx.fillStyle = color
+            ctx.fillRect(0, 0, 512, 320)
+            ctx.fillStyle = '#dcbc70'
+            ctx.beginPath()
+            ctx.roundRect(55, 128, 76, 62, 9)
+            ctx.fill()
+            ctx.lineWidth = 2
+            ctx.strokeStyle = '#9d793a'
+            ctx.beginPath()
+            for (const x of [80, 106]) {
+              ctx.moveTo(x, 128)
+              ctx.lineTo(x, 190)
+            }
+            for (const y of [148, 169]) {
+              ctx.moveTo(55, y)
+              ctx.lineTo(80, y)
+              ctx.moveTo(106, y)
+              ctx.lineTo(131, y)
+            }
+            ctx.stroke()
+          })
     face.repeat.set(1, w / d)
     face.offset.set(0.5, 0.5)
-    add(card, '#fff', 0, 0, 0, { map: face })
+    if (id === 'galaxy-s26-ultra') {
+      // Keep the display on the upper face and the sides of the case neutral.
+      add(card, color, 0, 0, 0, { metalness: 0.32 }).scale.y = 0.993
+      const display = new T.ShapeGeometry(path)
+      display.rotateX(-Math.PI / 2).scale(1, 1, w / d)
+      add(display, '#fff', 0, 1, 0, {
+        map: face,
+        roughness: 0.4,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      })
+    } else add(card, '#fff', 0, 0, 0, { map: face })
   } else if (id === 'pcb' || shape === 'board') {
     box(color, 1, 1, 1, 0, 0.5, 0, 0.025)
     if (id === 'pcb') {

@@ -41,6 +41,32 @@
     "note": "The area multiplies the two long face dimensions and ignores the rounded corners. Raised lettering can add thickness."
   },
   {
+    "id": "galaxy-s26-ultra",
+    "name": "Samsung Galaxy S26 Ultra",
+    "aliases": ["Galaxy Ultra S26", "S26 Ultra", "phone", "smartphone"],
+    "category": "Electronics",
+    "description": "Place an 80 mm circuit board across the phone. Centered, it extends just under 1 mm beyond each side.",
+    "dims": [78.1, 163.6, 7.9],
+    "shape": "box",
+    "color": "#454854",
+    "image": "galaxy-s26-ultra.webp",
+    "measures": [
+      { "label": "Mass", "value": 214, "unit": "g" },
+      { "label": "Length", "value": 163.6, "unit": "mm" },
+      { "label": "Width", "value": 78.1, "unit": "mm" },
+      { "label": "Thickness", "value": 7.9, "unit": "mm" },
+      { "label": "Display diagonal (rectangle)", "value": 174.9, "unit": "mm" },
+      { "label": "Display diagonal (rounded)", "value": 171.4, "unit": "mm" },
+      { "label": "Rectangular footprint", "value": 127.77, "unit": "cm²" },
+      { "label": "Body bounding box", "value": 100.94, "unit": "cm³" }
+    ],
+    "source": {
+      "title": "Samsung · Galaxy S26 Ultra specifications",
+      "url": "https://www.samsung.com/ie/business/smartphones/galaxy-s/galaxy-s26-ultra-silver-shadow-256gb-online-exclusive-sm-s948bzsdeub/"
+    },
+    "note": "The phone lies screen up. Area and volume multiply the published body dimensions. Rounded corners, camera protrusions and a case change the clearance you need. The model omits those protrusions and the case. The two screen diagonals follow Samsung’s measurement conventions."
+  },
+  {
     "id": "aa-battery",
     "name": "AA battery",
     "category": "Electronics",
