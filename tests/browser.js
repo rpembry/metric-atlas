@@ -30,9 +30,9 @@ try {
   await at('#cheatinput').fill('25.4 mm')
   assert.equal(await at('#converted').innerText(), '25.4 mm ≈ 1 in')
   await action('close')
-  await at('#query').fill('SCARA')
+  await at('#query').fill('US Letter')
   assert.equal(await at('.card').count(), 1)
-  assert.match(await at('.card').innerText(), /Desktop robot arm/)
+  assert.match(await at('.card').innerText(), /US Letter paper/)
   await at('.card img').evaluate((img) => img.decode())
   await at('#query').fill('Galaxy Ultra S26')
   assert.equal(await at('.card').count(), 1)
@@ -190,7 +190,10 @@ try {
       '#angles?a=clock-angle',
       '#temperature?c=220&view=nozzle',
       '#item/bambu-pla-basic',
-      '#item/desktop-arm',
+      '#item/p1s-body',
+      '#item/us-letter',
+      '#item/us-legal',
+      '#compare?a=desktop-arm&b=p1s-body&mode=beside',
       '#compare?a=desktop-arm&b=p1s&mode=beside',
       '#compare?size=80x50x1.6&b=credit-card',
       '#time?t=10us&b=clock-ticks',
@@ -198,7 +201,10 @@ try {
       await page.goto(base + link)
       await at('h1').first().waitFor()
       if (link.startsWith('#compare')) await at('#scene canvas').first().waitFor()
-      if (link.startsWith('#compare?a=desktop-arm')) {
+      if (link.includes('b=p1s-body')) {
+        assert.match(await at('.explain').innerText(), /11 mm wider.*108 mm shorter/)
+        assert.equal(await at('#b option[value="desktop-arm"]').count(), 0)
+      } else if (link.startsWith('#compare?a=desktop-arm')) {
         assert.match(await at('.explain').innerText(), /300 mm.*44 mm longer.*400 mm/)
         assert.equal(await at('#a').inputValue(), 'desktop-arm')
         assert.equal(await at('#b').inputValue(), 'p1s')

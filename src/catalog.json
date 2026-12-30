@@ -1317,25 +1317,85 @@
     ]
   },
   {
-    "id": "desktop-arm",
-    "name": "Desktop robot arm",
+    "id": "p1s-body",
+    "name": "Bambu Lab P1S enclosure",
     "category": "Workshop",
-    "description": "A 300 mm reach is just 3 mm longer than an A4 sheet. This example shows how two rotary joints extend a tool across a bench.",
-    "dims": [400, 160, 350],
+    "description": "The printer is 389 mm wide on the bench. Its printable width is 256 mm. Compare the outside of the machine with an object you know.",
+    "dims": [389, 389, 458],
     "shape": "box",
-    "color": "#137d77",
-    "image": "desktop-arm.webp",
-    "aliases": ["SCARA", "robotics", "articulated arm", "reach", "robot arm"],
+    "color": "#44545a",
+    "image": "p1s-body.webp",
     "measures": [
-      { "label": "Straight reach", "value": 300, "unit": "mm" },
-      { "label": "Link spacing", "value": 150, "unit": "mm" },
-      { "label": "Base side", "value": 160, "unit": "mm" },
-      { "label": "Tool radius", "value": 20, "unit": "mm" },
-      { "label": "Overall width", "value": 400, "unit": "mm" },
-      { "label": "Overall depth", "value": 160, "unit": "mm" },
-      { "label": "Overall height", "value": 350, "unit": "mm" }
+      {
+        "label": "Machine width",
+        "value": 389,
+        "unit": "mm"
+      },
+      {
+        "label": "Machine depth",
+        "value": 389,
+        "unit": "mm"
+      },
+      {
+        "label": "Machine height",
+        "value": 458,
+        "unit": "mm"
+      }
     ],
-    "source": { "title": "Metric Atlas · illustrative two-link geometry", "url": null },
-    "note": "Each link spans 150 mm between axes. The straight pose adds 80 mm behind the shoulder and 20 mm beyond the tool axis, for 400 mm overall. The model shows one pose. Joint limits and clearance determine how far a real arm can travel."
+    "source": {
+      "title": "Bambu Lab · P1S quick start guide, pp. 13–14",
+      "url": "https://cdn1.bambulab.com/documentation/quick-start-59b0cefdc0fc4/P1S/English%20version-Quick%20Start%20Guide%20for%20P1S.pdf#page=13"
+    },
+    "note": "Nominal external dimensions from the quick start guide. This simplified model shows the printer by itself. Leave additional room for the door, spool and cables. Select Bambu Lab P1S in Compare for the build volume.",
+    "aliases": [
+      "printer body",
+      "printer chassis",
+      "external dimensions",
+      "overall size"
+    ]
+  },
+  {
+    "id": "us-letter",
+    "name": "US Letter paper",
+    "category": "Everyday",
+    "description": "The long edge of a standard US office sheet is just under 28 cm. Turn it sideways to compare the reach of a tool.",
+    "dims": [279.4, 215.9, 0.1],
+    "shape": "box",
+    "color": "#cde7e0",
+    "image": "us-letter.webp",
+    "aliases": ["American paper", "Letter size", "8.5 x 11", "8.5x11", "US office paper"],
+    "measures": [
+      { "label": "Long edge", "value": 279.4, "unit": "mm" },
+      { "label": "Short edge", "value": 215.9, "unit": "mm" },
+      { "label": "Face area", "value": 603.22, "unit": "cm²" },
+      { "label": "Example thickness", "value": 100, "unit": "µm" }
+    ],
+    "source": {
+      "title": "HP · LaserJet Managed MFP E72525, E72530, E72535, supported paper sizes",
+      "url": "https://support.hp.com/us-en/document/c05443169"
+    },
+    "note": "Shown in landscape orientation with the long edge running left to right. Top view shows the footprint. The 0.1 mm thickness is illustrative and varies by stock."
+  },
+  {
+    "id": "us-legal",
+    "name": "US Legal paper",
+    "category": "Everyday",
+    "description": "US Legal paper shares its short edge with Letter. The long edge extends 76.2 mm farther. Line up the ends to see the difference.",
+    "dims": [355.6, 215.9, 0.1],
+    "shape": "box",
+    "color": "#f3daab",
+    "image": "us-legal.webp",
+    "aliases": ["American paper", "Legal size", "8.5 x 14", "8.5x14", "US office paper"],
+    "measures": [
+      { "label": "Long edge", "value": 355.6, "unit": "mm" },
+      { "label": "Short edge", "value": 215.9, "unit": "mm" },
+      { "label": "Face area", "value": 767.74, "unit": "cm²" },
+      { "label": "Example thickness", "value": 100, "unit": "µm" }
+    ],
+    "source": {
+      "title": "HP · LaserJet Managed MFP E72525, E72530, E72535, supported paper sizes",
+      "url": "https://support.hp.com/us-en/document/c05443169"
+    },
+    "note": "Shown in landscape orientation with the long edge running left to right. Top view shows the footprint. The 0.1 mm thickness is illustrative and varies by stock."
   }
 ]

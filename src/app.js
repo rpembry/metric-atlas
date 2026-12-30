@@ -49,11 +49,13 @@ const compareLink = (id, withId) =>
   '#compare?' +
   new URLSearchParams({
     a: id,
-    ...(id === 'desktop-arm' ? { mode: 'beside' } : {}),
+    ...(id === 'p1s-body' ? { mode: 'beside' } : {}),
     b:
       withId ||
       {
-        'desktop-arm': 'p1s',
+        'p1s-body': 'p1s',
+        'us-letter': 'us-legal',
+        'us-legal': 'us-letter',
         basketball: 'p1s',
         'galaxy-s26-ultra': 'pcb',
         p1s: 'basketball',
@@ -327,6 +329,22 @@ function geometryStats(a, b) {
   const percent = Number(((x / w) * 100).toPrecision(3))
   const small = first.id === 'project' && first.measures.length === 2
   const width = `<b>${esc(first.name)}</b> spans <b>${percent}%</b> of the width of ${esc(second.name)}${second.shape === 'printer' ? '’s build space' : ''}.`
+  if (first.id === 'desktop-arm' && ['us-letter', 'us-legal'].includes(second.id)) {
+    const delta = first.measures[0].value - w
+    return 'From shoulder to tool, this example reaches <b>' + num(Math.abs(delta)) +
+      ' mm ' + (delta > 0 ? 'past' : 'short of') + '</b> the long edge of ' + esc(second.name) +
+      '. Choose Top view to see the flat sheet. The shoulder is inset from the left of the base.'
+  }
+  if (first.id === 'desktop-arm' && second.id === 'p1s-body') {
+    return (
+      'The extended example is <b>' + num(x - w) + ' mm wider</b> than the printer and <b>' +
+      num(h - z) + ' mm shorter</b>. Its reach runs from the shoulder to the tool. The full width includes the base.'
+    )
+  }
+  if (first.id === 'p1s-body' && second.id === 'p1s') {
+    return 'The tinted cube shows the <b>' + num(w) + ' mm</b> build space. The outer case is <b>' +
+      num(x) + ' mm wide</b> and <b>' + num(z) + ' mm tall</b>. Use side by side to see both.'
+  }
   if (first.id === 'desktop-arm' && second.shape === 'printer') {
     const reach = first.measures[0].value
     const delta = reach - w
@@ -364,10 +382,17 @@ const numHalf = (n) => num(n / 2)
 async function compare() {
   const size = parseSize(params.get('size'))
   project = size ? projectBox(size) : null
-  const choices = items.filter((i) => i.dims)
+  const references = items.filter((i) => i.dims)
+  const choices = [...references]
+  // An opt-in teaching model belongs on the object side only, outside the reference library.
+  const example = !project && params.get('a') === 'desktop-arm'
+  if (example) choices.unshift({
+    id: 'desktop-arm', name: 'Example arm · extended', color: '#137d77', shape: 'box',
+    dims: [400, 160, 350], measures: [{ label: 'Straight reach', value: 300, unit: 'mm' }],
+  })
   if (project) choices.unshift(project)
   const a = project || choices.find((o) => o.id === params.get('a')) || find('basketball')
-  const b = choices.find((o) => o.id === params.get('b')) || find(project ? 'credit-card' : 'p1s')
+  const b = references.find((o) => o.id === params.get('b')) || find(example ? 'p1s-body' : project ? 'credit-card' : 'p1s')
   const mode =
     params.get('mode') === 'beside'
       ? 'beside'
@@ -381,14 +406,14 @@ async function compare() {
     o,
     k,
   ) => `<div><label><small>${k === 'a' ? 'Object' : 'Reference'}</small><select id="${k}">${options(
-    choices.filter((i) => k === 'a' || i.id !== 'project').map((i) => [i.id, i.name]),
+    (k === 'a' ? choices : references).map((i) => [i.id, i.name]),
     o.id,
   )}</select></label>
      <div class="dimrow"><span>${o.dims
        .slice(0, o.id === 'project' ? size.length : 3)
        .map(num)
        .join(' × ')} mm</span>
-     ${o.id === 'project' ? button('saveproject', 'Save', 'Plus', 'text') : link('#item/' + o.id, 'Details', 'ArrowUpRight', 'text')}</div></div>`
+     ${o.id === 'desktop-arm' ? '<small>Two 150 mm links · 300 mm straight reach</small>' : o.id === 'project' ? button('saveproject', 'Save', 'Plus', 'text') : link('#item/' + o.id, 'Details', 'ArrowUpRight', 'text')}</div></div>`
   app.innerHTML = `<div class="pagehead"><h1>Compare in 3D</h1><div class="actions">
     ${link('#angles', 'Angles', 'Aperture')}${link('#time', 'Compare time', 'ScanLine')}${link('#temperature', 'Temperature', 'Thermometer')}${button('actual', 'Actual size', 'Expand')}
     ${[a, b].some((i) => i.personal || i.category === 'Mine') ? '' : button('link', 'Copy link', 'Link2')}</div></div>
@@ -427,6 +452,7 @@ async function compare() {
   const { mountScene } = await import('./scene.js')
   if (!host.isConnected) return
   scene = mountScene(host, [a, b], mode)
+  if ([a, b].some((item) => ['us-letter', 'us-legal'].includes(item.id))) scene.top()
   $('#orbit').textContent = scene.webgl
     ? 'Drag to rotate · Scroll to zoom'
     : '2D outlines · WebGL unavailable'

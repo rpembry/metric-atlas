@@ -76,18 +76,6 @@ test('3D entries declare valid dimensions and shape constraints', () => {
   }
 })
 
-test('the desktop arm distinguishes reach from the size of the straight pose', () => {
-  const arm = item('desktop-arm')
-  const mm = (label) => value(arm, label, 'mm')
-  assert.equal(arm.source.url, null)
-  assert.equal(mm('Straight reach'), 2 * mm('Link spacing'))
-  assert.equal(mm('Straight reach') - item('paper').dims[1], 3)
-  assert.equal(mm('Overall width'), mm('Straight reach') + mm('Base side') / 2 + mm('Tool radius'))
-  assert.equal(mm('Overall depth'), mm('Base side'))
-  assert.deepEqual(arm.dims, ['Overall width', 'Overall depth', 'Overall height'].map(mm))
-  assert.equal(readFileSync(new URL('../public/' + arm.image, import.meta.url)).toString('ascii', 8, 12), 'WEBP')
-})
-
 test('both printers use their nominal build space, distinct from machine dimensions', () => {
   for (const id of ['p1s', 'creator-5-pro']) {
     const entry = item(id)
@@ -190,5 +178,28 @@ test('Galaxy S26 Ultra body measurements refer to the unadorned rectangular enve
       readFileSync(new URL('../public/' + entry.image, import.meta.url)).toString('ascii', 8, 12),
       'WEBP',
     )
+  }
+})
+
+test('the P1S case uses the manufacturer dimensions, separate from the build cube', () => {
+  const volume = item('p1s')
+  const body = item('p1s-body')
+  assert.equal(body.shape, 'box')
+  assert.deepEqual(body.dims, ['width', 'depth', 'height'].map((axis) => value(volume, 'Machine ' + axis, 'mm')))
+  assert.deepEqual(body.source, volume.source)
+  assert.equal(readFileSync(new URL('../public/' + body.image, import.meta.url)).toString('ascii', 8, 12), 'WEBP')
+})
+
+test('US office paper displays its long edge horizontally and its thickness as an example', () => {
+  for (const [id, inches] of [['us-letter', 11], ['us-legal', 14]]) {
+    const paper = item(id)
+    const [long, short, thick] = paper.dims
+    assert.equal(long, +(inches * 25.4).toFixed(1))
+    assert.equal(short, +(8.5 * 25.4).toFixed(1))
+    assert.equal(value(paper, 'Long edge', 'mm'), long)
+    assert.equal(value(paper, 'Short edge', 'mm'), short)
+    assert.equal(value(paper, 'Face area', 'cm²'), +(long * short / 100).toFixed(2))
+    assert.equal(value(paper, 'Example thickness', 'µm'), thick * 1000)
+    assert.equal(readFileSync(new URL('../public/' + paper.image, import.meta.url)).toString('ascii', 8, 12), 'WEBP')
   }
 })
