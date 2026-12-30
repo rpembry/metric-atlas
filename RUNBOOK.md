@@ -41,6 +41,54 @@ Build links from `https://metric.synaptogenesis.dev/` and a fragment. Use `URLSe
 | `#time?t=250ms&b=display-frame` | Compare a duration with a Time entry. Use `a=clock-ticks` instead of `t` to compare two entries. |
 | `#temperature?c=220&view=nozzle` | Set `c` in Celsius and choose `everyday`, `nozzle`, `bed` or `chamber`. |
 
+### Compare from any project with MCP
+
+When someone asks “How big is it?”, recover the relevant measurement and pose from the project first. Use **compare_measurement** without asking the reader to choose an object. Give the selected name and axis, an easy difference, what to line up and the returned link. If the project has several plausible meanings, distinguish them or ask only for the missing fact. Offer **Save locally** for reuse. The temporary subject stays out of Library and Practice.
+
+#### Install once
+
+Use a trusted checkout of this repository, Node.js 24 and the [Codex MCP client](https://developers.openai.com/codex/mcp/). From the repository root run
+
+```sh
+npm ci
+codex mcp add metric_atlas -- "$(command -v node)" "$PWD/mcp/server.js"
+codex mcp get metric_atlas
+```
+
+For another MCP client, use standard input and output with the same absolute Node executable and script path. The process needs outbound HTTPS to the Atlas. It listens on no port. Start a new agent session in any project and inspect its tools. To opt into an authorized public profile, append `--profile <slug>` to the server arguments at registration. Use the filename stem under [profiles](profiles/). Omit it for general use. `personal: false` disables the configured profile for one comparison. The tool never reads browser storage. Links pin the public profile even when a visitor has a different browser profile.
+
+To update a clean installation, fast-forward the checkout, run `npm ci` when dependencies change and start a fresh session. To unregister, run `codex mcp remove metric_atlas`. The website works independently.
+
+#### Sample call and result
+
+Call `compare_measurement` with
+
+```json
+{
+  "subject": "robot arm",
+  "meaning": "pivot-to-tool reach",
+  "value": 300,
+  "unit": "mm",
+  "pose": "extended"
+}
+```
+
+The sample result uses [A4 paper](https://www.papersizes.org/sp/a/a4), Atlas ID `paper`. Its long edge measures 297 mm. Line up one end with the pivot and point the edge toward the tool. The tip reaches **3 mm farther** (1.0101 × the edge). The base and total arm length are outside that span. [Open the same-scale comparison](https://metric.synaptogenesis.dev/#scale?ref=paper&axis=length&view=reach&pose=extended&v=300). The chosen object can change with the catalog, audience or profile.
+
+- Give a generic `subject` class and `meaning`. Supply `value` and `unit`, or `dimensions` as width, depth and optional height in one unit. Supply dimensions in the measured pose. Optional `orientation`, `pose`, `audience` and `familiar_items` help with context. A known `subject_id` can supply documented measurements. It always identifies the subject.
+- For example, send `{"subject_id":"p1s","meaning":"case on the bench"}` for 389 × 389 × 458 mm, or `{"subject_id":"p1s","meaning":"nominal build space"}` for 256 × 256 × 256 mm. Use `case footprint` or `printable area` for two axes. Check slicer exclusions for usable space and allow room for cables and accessories. Compare mass or elapsed time the same way, for example `{"meaning":"elapsed time","value":16,"unit":"ms"}`.
+- The live [versioned catalog](https://metric.synaptogenesis.dev/atlas-v1.json) is built from the same records as the site. Each call fetches it again. Selection runs locally. It excludes the subject family, checks the quantity and real physical edges, and scores recognition, context, orientation and proportional error. No named object has priority. Multi-axis matches account for the worst axis as well as the average. Physical lengths are normalized to mm. `differences` are subject minus reference, `ratios` are subject divided by reference, in the displayed axis order. Celsius and zero denominators have no ratio.
+- `match` includes `reference.id`, `reference.name`, `reference.source`, `measurement`, `reason`, `alignment`, `comparison` and `link`. Read any `notice` about estimates or limits. Verify the exact link in a fresh browser. Only public reference keys, controlled labels and shareable numbers belong in its fragment. Never pass project names or confidential text. For sensitive measurements set `private: true`. The link opens the selected reference with a local input form. Do not share the raw tool response if values are sensitive.
+- `needs_input` calls for a corrected measurement or a clearer meaning. `lookup_failed` means the site or configured profile could not be verified. Retry and inspect the feed. `comparison_failed` requires checking compatibility or input. None establishes a missing reference.
+
+#### Handle a genuine gap
+
+1. For `no_match` explain the gap. Review any proposed source, dimensions, variant and duplicate check. A 48 m span, for example, can use a verified 50 m competition pool when there is no existing useful object. Check the present catalog before proposing an addition. If there is no vetted candidate, follow [Add a public reference](#add-a-public-reference) with a new primary source. Never guess a measurement.
+2. **Only after explicit approval** of that reference, call `stage_reference` with `{"id":"olympic-pool","authorized":true}` or the suggested ID. This separate tool rechecks the live and local catalogs and appends the reviewed [candidate](mcp/additions.js) to `src/catalog.json` in the server checkout. It accepts no project data or paths. It does not commit, push or publish. A duplicate stops the write. Check for an equivalent entry or pending change.
+3. Review the diff, illustration, source and units. Run the tests and build below. Submit and publish within the authorized scope. Wait until the ID appears in the live feed, then **rerun the original compare_measurement call** and open the returned comparison. A local edit cannot change the live answer. For additional candidates, verify a general-purpose reference and add it to the reviewed list with a test.
+
+To test after installation, run `node tests/mcp-live.js` from the checkout. This opens a fresh stdio client, checks discovery, calls the live read-only tool and prints comparison links. Run `node tests/scale-browser.js http://127.0.0.1:4173/` against the preview, then use the public URL for the deployment check. The unit suite tests the approval and rerun sequence against an isolated catalog.
+
 ### Keep an entry on this device
 
 Use **Save** beside custom dimensions or **Library → Add reference**. Choose a shape, check the dimensions and add mass, extra measurements, notes, a source or a photo as useful. Two-number previews use 0.1 mm for visibility. Supply real thickness before relying on volume. Leave dimensions blank for a measurement alone. Choose **Save locally**, then find the entry under **Mine**.

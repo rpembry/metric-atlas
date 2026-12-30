@@ -1,6 +1,6 @@
 import { profileFields, validProfile, fmt } from './units.js'
 import { $, esc, modal, options, read, write, repo, ico, download, button, toast, copy } from './ui.js'
-const profiles = Object.fromEntries(
+export const profiles = Object.fromEntries(
   Object.entries(import.meta.glob('../profiles/*.json', { eager: true, import: 'default' })).map(
     ([key, val]) => [key.split('/').at(-1).slice(0, -5), val],
   ),

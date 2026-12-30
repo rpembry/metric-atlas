@@ -23,7 +23,9 @@ import {
   copy,
 } from './ui.js'
 import { num, units, fmt, imperial, parseMeasure, nearest, parseSize, readings, grade } from './units.js'
-import { baselines, showProfile } from './profile.js'
+import { baselines, showProfile, profiles } from './profile.js'
+import { publicMeasurements } from './comparison.js'
+import { scale } from './scale.js'
 import { actual } from './actual.js'
 import { add } from './add.js'
 
@@ -106,7 +108,7 @@ function header() {
           label,
           icon,
           route === id ||
-            (id === 'compare' && ['angles', 'time', 'temperature'].includes(route)) ||
+            (id === 'compare' && ['angles', 'time', 'temperature', 'scale'].includes(route)) ||
             (id === 'library' && route === 'item')
             ? 'current'
             : 'navlink',
@@ -503,6 +505,7 @@ function show() {
   else if (route === 'practice') practice()
   else if (route === 'time') timeCompare()
   else if (route === 'temperature') temperature(catalog, params, editor)
+  else if (route === 'scale') scale([...catalog, ...publicMeasurements(profiles)], params, editor)
   else if (route === 'angles') angles(items, params, editor)
   else {
     if (route === 'item') {
