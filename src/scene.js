@@ -92,6 +92,67 @@ function ballSurface(id) {
   return { map, bumpMap, bumpScale: basketball ? 0.06 : 0.014 }
 }
 
+// A straight teaching pose, in mm from the left edge of the foot. Both
+// renderers use the same parts so the two 150 mm links keep their scale.
+function desktopArm(teal) {
+  const parts = []
+  const graphite = '#283f49', alloy = '#aabcc1', mint = '#96c7bf', brass = '#efa838'
+  const shoulder = 80, elbow = shoulder + 150, wrist = elbow + 150
+  function block(color, x, y, w, h, d, radius, z = 0) {
+    parts.push({ color, x, y, z, w, h, d, radius, round: false })
+  }
+  function ring(color, x, y, radius, h, z = 0) {
+    parts.push({ color, x, y, z, w: 2 * radius, h, d: 2 * radius, radius, round: true })
+  }
+
+  // Foot and column
+  block(graphite, shoulder, 7, 160, 14, 160, 5)
+  block(alloy, shoulder, 16, 140, 4, 140, 2)
+  for (const x of [24, 136]) {
+    for (const z of [-56, 56]) {
+      ring(graphite, x, 20, 7, 4, z)
+      ring(metal, x, 23, 4, 2, z)
+    }
+  }
+  block(teal, shoulder, 31, 104, 26, 104, 8)
+  block(graphite, shoulder, 47, 90, 6, 90, 3)
+  block('#e7e7df', shoulder, 122, 78, 144, 78, 8)
+  for (const z of [-39, 39]) {
+    block(alloy, shoulder, 122, 34, 136, 3, 1, z)
+    block(graphite, shoulder, 122, 20, 136, 4, 1, z)
+    block(brass, shoulder, 167, 12, 28, 5, 1, z)
+  }
+
+  // Shoulder and lower link
+  ring(graphite, shoulder, 202, 50, 16)
+  ring(brass, shoulder, 213, 44, 6)
+  block(teal, 155, 238, 150, 44, 60, 9)
+  ring(teal, shoulder, 238, 42, 44)
+  ring(graphite, shoulder, 263, 34, 6)
+  ring(alloy, shoulder, 268, 24, 4)
+  ring(graphite, shoulder, 271, 11, 2)
+  ring(teal, elbow, 238, 35, 44)
+  ring(graphite, elbow, 266, 31, 12)
+  ring(brass, elbow, 275, 26, 6)
+
+  // Upper link and downward-facing probe
+  block(mint, 300, 300, 140, 44, 36, 7)
+  for (const z of [-18, 18]) block(teal, 310, 300, 74, 8, 2, 1, z)
+  ring(mint, elbow, 300, 34, 44)
+  ring(graphite, elbow, 326, 30, 8)
+  ring(teal, elbow, 335, 24, 10)
+  ring(alloy, elbow, 341, 12, 2)
+  ring(graphite, wrist, 341, 14, 18)
+  ring(brass, wrist, 329, 17, 6)
+  ring(teal, wrist, 300, 20, 52)
+  ring(graphite, wrist, 267, 17, 14)
+  ring(alloy, wrist, 220, 12, 80)
+  ring(graphite, wrist, 171, 15, 18)
+  ring(brass, wrist, 159, 11, 6)
+  ring(graphite, wrist, 144, 5, 24)
+  return parts
+}
+
 // Model in a 1 × 1 × 1 bounding box with its base on y=0. All ornament
 // stays within that box. Build volumes describe empty space, not chassis.
 function model(item) {
@@ -135,7 +196,15 @@ function model(item) {
     )
   }
 
-  if (shape === 'printer') {
+  if (id === 'desktop-arm') {
+    // Already in physical units. Offset the foot to center the whole arm.
+    for (const p of desktopArm(color)) {
+      const x = p.x - w / 2
+      if (p.round) cylinder(p.color, p.radius, p.h, p.y, x, p.z)
+      else box(p.color, p.w, p.h, p.d, x, p.y, p.z, p.radius)
+    }
+    return group
+  } else if (shape === 'printer') {
     const volume = box(color, 1, 1, 1)
     Object.assign(volume.material, { transparent: true, opacity: 0.055, depthWrite: false })
     const edges = new T.LineSegments(new T.EdgesGeometry(volume.geometry), new T.LineBasicMaterial({ color }))
@@ -466,7 +535,12 @@ function gridPlane({ step, span, width }) {
   return plane
 }
 
-function contactShadow({ shape, dims: [w, d] }, offset) {
+function contactShadow({ id, shape, dims: [w, d] }, offset) {
+  if (id === 'desktop-arm') {
+    // Only the square foot touches the ground.
+    offset -= (w - d) / 2
+    w = d
+  }
   const ball = shape === 'sphere'
   const map = texture(256, 256, (ctx) => {
     ctx.filter = ball ? 'blur(22px)' : 'blur(9px)'
@@ -562,6 +636,27 @@ function planView(el, canvas, items, grid, mode) {
       const a = item.dims[0] * scale,
         b = item.dims[top ? 1 : 2] * scale
       const y = top ? mid : baseline - b / 2
+      if (item.id === 'desktop-arm') {
+        const parts = desktopArm(item.color || teal)
+        const near = (p) => (top ? p.y + p.h / 2 : p.z + p.d / 2)
+        ctx.save()
+        ctx.translate(x - a / 2, top ? mid : baseline)
+        ctx.scale(scale, scale)
+        if (mode === 'overlay') ctx.globalAlpha = 0.52
+        for (const p of parts.sort((a, b) => near(a) - near(b))) {
+          ctx.fillStyle = p.color
+          ctx.beginPath()
+          if (top && p.round) ctx.arc(p.x, p.z, p.radius, 0, tau)
+          else {
+            const v = top ? p.z : -p.y
+            const size = top ? p.d : p.h
+            ctx.roundRect(p.x - p.w / 2, v - size / 2, p.w, size, p.round ? 0 : p.radius)
+          }
+          ctx.fill()
+        }
+        ctx.restore()
+        return
+      }
       ctx.beginPath()
       const round = item.shape === 'sphere' || (top && item.shape === 'cylinder')
       if (round) ctx.ellipse(x, y, a / 2, b / 2, 0, 0, tau)

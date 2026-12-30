@@ -1315,5 +1315,27 @@
       "filament",
       "spool"
     ]
+  },
+  {
+    "id": "desktop-arm",
+    "name": "Desktop robot arm",
+    "category": "Workshop",
+    "description": "A 300 mm reach is just 3 mm longer than an A4 sheet. This example shows how two rotary joints extend a tool across a bench.",
+    "dims": [400, 160, 350],
+    "shape": "box",
+    "color": "#137d77",
+    "image": "desktop-arm.webp",
+    "aliases": ["SCARA", "robotics", "articulated arm", "reach", "robot arm"],
+    "measures": [
+      { "label": "Straight reach", "value": 300, "unit": "mm" },
+      { "label": "Link spacing", "value": 150, "unit": "mm" },
+      { "label": "Base side", "value": 160, "unit": "mm" },
+      { "label": "Tool radius", "value": 20, "unit": "mm" },
+      { "label": "Overall width", "value": 400, "unit": "mm" },
+      { "label": "Overall depth", "value": 160, "unit": "mm" },
+      { "label": "Overall height", "value": 350, "unit": "mm" }
+    ],
+    "source": { "title": "Metric Atlas · illustrative two-link geometry", "url": null },
+    "note": "Each link spans 150 mm between axes. The straight pose adds 80 mm behind the shoulder and 20 mm beyond the tool axis, for 400 mm overall. The model shows one pose. Joint limits and clearance determine how far a real arm can travel."
   }
 ]

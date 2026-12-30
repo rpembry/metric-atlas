@@ -76,6 +76,18 @@ test('3D entries declare valid dimensions and shape constraints', () => {
   }
 })
 
+test('the desktop arm distinguishes reach from the size of the straight pose', () => {
+  const arm = item('desktop-arm')
+  const mm = (label) => value(arm, label, 'mm')
+  assert.equal(arm.source.url, null)
+  assert.equal(mm('Straight reach'), 2 * mm('Link spacing'))
+  assert.equal(mm('Straight reach') - item('paper').dims[1], 3)
+  assert.equal(mm('Overall width'), mm('Straight reach') + mm('Base side') / 2 + mm('Tool radius'))
+  assert.equal(mm('Overall depth'), mm('Base side'))
+  assert.deepEqual(arm.dims, ['Overall width', 'Overall depth', 'Overall height'].map(mm))
+  assert.equal(readFileSync(new URL('../public/' + arm.image, import.meta.url)).toString('ascii', 8, 12), 'WEBP')
+})
+
 test('both printers use their nominal build space, distinct from machine dimensions', () => {
   for (const id of ['p1s', 'creator-5-pro']) {
     const entry = item(id)

@@ -49,9 +49,11 @@ const compareLink = (id, withId) =>
   '#compare?' +
   new URLSearchParams({
     a: id,
+    ...(id === 'desktop-arm' ? { mode: 'beside' } : {}),
     b:
       withId ||
       {
+        'desktop-arm': 'p1s',
         basketball: 'p1s',
         'galaxy-s26-ultra': 'pcb',
         p1s: 'basketball',
@@ -325,6 +327,16 @@ function geometryStats(a, b) {
   const percent = Number(((x / w) * 100).toPrecision(3))
   const small = first.id === 'project' && first.measures.length === 2
   const width = `<b>${esc(first.name)}</b> spans <b>${percent}%</b> of the width of ${esc(second.name)}${second.shape === 'printer' ? '’s build space' : ''}.`
+  if (first.id === 'desktop-arm' && second.shape === 'printer') {
+    const reach = first.measures[0].value
+    const delta = reach - w
+    const gap = delta === 0 ? 'the same as' : num(Math.abs(delta)) + (delta > 0 ? ' mm longer than' : ' mm shorter than')
+    return (
+      'The example arm reaches <b>' + num(reach) + ' mm</b> from shoulder to tool, ' +
+      gap + ' one edge of the ' + esc(second.name) + ' build volume. ' +
+      'Including the base and tool, this pose spans <b>' + num(x) + ' mm</b>.'
+    )
+  }
   if (second.shape === 'printer') {
     const diff = [w - x, d - y, h - z].slice(0, small ? 2 : 3)
     const volume =
