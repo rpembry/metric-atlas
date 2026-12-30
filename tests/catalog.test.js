@@ -180,3 +180,26 @@ test('Galaxy S26 Ultra body measurements refer to the unadorned rectangular enve
     )
   }
 })
+
+test('the P1S case uses the manufacturer dimensions, separate from the build cube', () => {
+  const volume = item('p1s')
+  const body = item('p1s-body')
+  assert.equal(body.shape, 'box')
+  assert.deepEqual(body.dims, ['width', 'depth', 'height'].map((axis) => value(volume, 'Machine ' + axis, 'mm')))
+  assert.deepEqual(body.source, volume.source)
+  assert.equal(readFileSync(new URL('../public/' + body.image, import.meta.url)).toString('ascii', 8, 12), 'WEBP')
+})
+
+test('US office paper displays its long edge horizontally and its thickness as an example', () => {
+  for (const [id, inches] of [['us-letter', 11], ['us-legal', 14]]) {
+    const paper = item(id)
+    const [long, short, thick] = paper.dims
+    assert.equal(long, +(inches * 25.4).toFixed(1))
+    assert.equal(short, +(8.5 * 25.4).toFixed(1))
+    assert.equal(value(paper, 'Long edge', 'mm'), long)
+    assert.equal(value(paper, 'Short edge', 'mm'), short)
+    assert.equal(value(paper, 'Face area', 'cm²'), +(long * short / 100).toFixed(2))
+    assert.equal(value(paper, 'Example thickness', 'µm'), thick * 1000)
+    assert.equal(readFileSync(new URL('../public/' + paper.image, import.meta.url)).toString('ascii', 8, 12), 'WEBP')
+  }
+})

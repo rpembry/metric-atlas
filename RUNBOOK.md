@@ -13,7 +13,7 @@
 
 ### Explore temperature
 
-Search **Library** for `215C` or `215 °C`. The atlas has 65 references, including 16 illustrated temperature entries covering five everyday examples, three printer settings and eight filament products. Move the slider from −20 to 320 °C. Select the nearest preset under the slider to see both printers. Use **Peek imperial** for Fahrenheit or **Save locally** to keep a reference.
+Search **Library** for `215C` or `215 °C`. The atlas has 68 references, including 16 illustrated temperature entries covering five everyday examples, three printer settings and eight filament products. Move the slider from −20 to 320 °C. Select the nearest preset under the slider to see both printers. Use **Peek imperial** for Fahrenheit or **Save locally** to keep a reference.
 
 Compare [ice water at 0 °C](https://metric.synaptogenesis.dev/#temperature?c=0&view=everyday) with [a PLA nozzle at 220 °C](https://metric.synaptogenesis.dev/#temperature?c=220&view=nozzle). Then try the same temperature in two places. On the Creator 5 Pro, the PLA Basic preset uses [a 60 °C bed](https://metric.synaptogenesis.dev/#temperature?c=60&view=bed) after the first layer. The ABS Basic preset uses [a 60 °C chamber](https://metric.synaptogenesis.dev/#temperature?c=60&view=chamber).
 
@@ -22,6 +22,10 @@ Read each temperature in context. A filament range comes from the specific produ
 ### Help with a design
 
 Agents should proactively offer a familiar comparison and a local save when scale matters. For example, “An 80 × 50 × 1.6 mm board is 5.6 mm narrower than a credit card. [Overlay the two](https://metric.synaptogenesis.dev/#compare?size=80x50x1.6&b=credit-card&mode=overlay) and choose Top view. Want to save this board as a reference?” For a printing question, link directly to the matching temperature and component.
+
+Start with an object the reader actually uses. In a US setting, choose [Letter](https://metric.synaptogenesis.dev/#item/us-letter) or [Legal](https://metric.synaptogenesis.dev/#item/us-legal) before A4 unless the reader uses A4. A nearby value alone says little about familiarity. Compare the subject to a different, recognizable object from the library. Keep specialized project parts out of the shared catalog unless requested. Prioritize references useful across projects. For a machine, use the [outside of a familiar printer](https://metric.synaptogenesis.dev/#compare?a=desktop-arm&b=p1s-body&mode=beside) for bench scale and the build space for print fit. Give a physical cue such as which edges to line up and how far one sticks out. Keep metric values visible.
+
+For a moving assembly, compare one fixed pose with a familiar object using the same scale. For example, [place a teaching arm next to a printer build volume](https://metric.synaptogenesis.dev/#compare?a=desktop-arm&b=creator-5-pro&mode=beside). The optional example is a subject for comparison only. Its two 150 mm links give 300 mm of straight reach. Adding 80 mm behind the pivot and 20 mm beyond the tool gives 400 mm overall. The base, tool and motion limits affect those numbers in different ways. Verify the comparison in a fresh tab before sharing. Reuse an existing reference when it fits. Add an illustrative example only within the approved scope.
 
 Build links from `https://metric.synaptogenesis.dev/` and a fragment. Use `URLSearchParams` to encode values. Keep private names, measurements and design details out of shared links. For sensitive work, offer a generic comparison and let the user enter the dimensions locally.
 
@@ -84,6 +88,8 @@ Local objects, measurements and calibration live in browser storage for this sit
 Temperature entries use `heatTile` in [src/catalog.json](src/catalog.json). The [4 × 4 temperature sheet](public/temperature.webp) is full. Indices run from 0 at top left to 15 at bottom right, left to right across each row. Preserve those assignments. Use a separate `image` file for additional entries.
 
 The generated illustrations have [recorded prompts](public/illustration-prompts.txt). In [src/ui.js](src/ui.js), `pics` maps IDs in row order to two 4 × 4 sheets (`studio.webp`, `studio2.webp`) and one 4 × 2 sheet (`time.webp`). All 40 slots are occupied. **Angles** uses a generated vector diagram from the leading measure in degrees. Give each angle a first value from 0° to 360°. For a new illustration, put a WebP in `public/` and set `"image": "my-object.webp"` on the entry. Use a lowercase hyphenated basename. Optional `aliases` lists alternate search terms. See the Galaxy S26 Ultra entry for an example. Appending only an ID would repeat a time image.
+
+The US Letter and Legal illustrations are original dimensioned diagrams using the listed edge measurements. The P1S enclosure card is an original orthographic render from `src/scene.js`. The arm uses the same parts in the 3D model and the plan and elevation fallback. The printer body uses the manufacturer’s external dimensions. Use `p1s-body` for bench size and `p1s` for build space. If you change its dimensions, update the item, source geometry, comparison tests and image together.
 
 Record the image creator, public source and permission or license, or preserve a generation prompt. Remove location metadata and inspect the background for private content. Check the card crop and full illustration separately from the [comparison model](src/scene.js). Use verified measurements for scale.
 

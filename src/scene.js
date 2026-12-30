@@ -92,6 +92,123 @@ function ballSurface(id) {
   return { map, bumpMap, bumpScale: basketball ? 0.06 : 0.014 }
 }
 
+// Shared by both renderers. Dimensions in mm from the left of the
+// footprint, with y measured up from the table and z towards the viewer.
+function illustratedParts(item) {
+  if (item.id !== 'desktop-arm' && item.id !== 'p1s-body') return null
+  const parts = []
+  function block(color, x, y, w, h, d, radius, z = 0, opacity = 1) {
+    parts.push({ color, x, y, z, w, h, d, radius, opacity, round: false })
+  }
+  function ring(color, x, y, radius, h, z = 0) {
+    parts.push({ color, x, y, z, w: 2 * radius, h, d: 2 * radius, radius, opacity: 1, round: true })
+  }
+  if (item.id === 'p1s-body') printerBody(block, ring)
+  else desktopArm(block, ring, item.color || teal)
+  return parts
+}
+
+// A straight teaching pose with two 150 mm links.
+function desktopArm(block, ring, teal) {
+  const graphite = '#283f49', alloy = '#aabcc1', mint = '#96c7bf', brass = '#efa838'
+  const shoulder = 80, elbow = shoulder + 150, wrist = elbow + 150
+
+  // Foot and column
+  block(graphite, shoulder, 7, 160, 14, 160, 5)
+  block(alloy, shoulder, 16, 140, 4, 140, 2)
+  for (const x of [24, 136]) {
+    for (const z of [-56, 56]) {
+      ring(graphite, x, 20, 7, 4, z)
+      ring(metal, x, 23, 4, 2, z)
+    }
+  }
+  block(teal, shoulder, 31, 104, 26, 104, 8)
+  block(graphite, shoulder, 47, 90, 6, 90, 3)
+  block('#e7e7df', shoulder, 122, 78, 144, 78, 8)
+  for (const z of [-39, 39]) {
+    block(alloy, shoulder, 122, 34, 136, 3, 1, z)
+    block(graphite, shoulder, 122, 20, 136, 4, 1, z)
+    block(brass, shoulder, 167, 12, 28, 5, 1, z)
+  }
+
+  // Shoulder and lower link
+  ring(graphite, shoulder, 202, 50, 16)
+  ring(brass, shoulder, 213, 44, 6)
+  block(teal, 155, 238, 150, 44, 60, 9)
+  ring(teal, shoulder, 238, 42, 44)
+  ring(graphite, shoulder, 263, 34, 6)
+  ring(alloy, shoulder, 268, 24, 4)
+  ring(graphite, shoulder, 271, 11, 2)
+  ring(teal, elbow, 238, 35, 44)
+  ring(graphite, elbow, 266, 31, 12)
+  ring(brass, elbow, 275, 26, 6)
+
+  // Upper link and downward-facing probe
+  block(mint, 300, 300, 140, 44, 36, 7)
+  for (const z of [-18, 18]) block(teal, 310, 300, 74, 8, 2, 1, z)
+  ring(mint, elbow, 300, 34, 44)
+  ring(graphite, elbow, 326, 30, 8)
+  ring(teal, elbow, 335, 24, 10)
+  ring(alloy, elbow, 341, 12, 2)
+  ring(graphite, wrist, 341, 14, 18)
+  ring(brass, wrist, 329, 17, 6)
+  ring(teal, wrist, 300, 20, 52)
+  ring(graphite, wrist, 267, 17, 14)
+  ring(alloy, wrist, 220, 12, 80)
+  ring(graphite, wrist, 171, 15, 18)
+  ring(brass, wrist, 159, 11, 6)
+  ring(graphite, wrist, 144, 5, 24)
+}
+
+// P1S exterior. Only the overall size is dimensional. The details behind
+// the tinted glazing illustrate the machine and do not define usable space.
+function printerBody(block, ring) {
+  const mid = 194.5
+  const shell = '#43494d', edge = '#20272b', dark = '#131b20', glass = '#1b303b'
+  for (const x of [33, 356]) {
+    for (const z of [-155, 144]) ring(dark, x, 5, 20, 10, z)
+  }
+  block(edge, mid, 23, 389, 26, 370, 8, -9.5)
+  block(dark, mid, 234, 365, 404, 12, 3, -186)
+  for (const x of [8, 381]) {
+    block(shell, x, 237, 16, 422, 370, 7, -9.5)
+    block(edge, x, 220, 16, 395, 22, 5, 167)
+  }
+  for (const z of [-171, 152]) block(shell, mid, 424, 389, 48, 47, 8, z)
+  for (const x of [16, 373]) block(shell, x, 424, 32, 48, 290, 7, -10)
+
+  // Print bed, guide rods and tool head seen through the door.
+  for (const x of [43, 346]) {
+    ring('#859297', x, 218, 5, 364, 131)
+    ring(edge, x, 218, 5, 364, 110)
+  }
+  block(edge, mid, 100, 316, 25, 280, 6)
+  block('#a38d62', mid, 114, 274, 4, 272, 2)
+  block(shell, mid, 117, 264, 3, 264, 1)
+  for (const y of [323, 347]) block('#98a9ae', mid, y, 357, 8, 9, 3, 47)
+  block(edge, 157, 331, 86, 94, 70, 9, 82)
+  block('#bec7c4', 157, 331, 75, 80, 28, 8, 119)
+  block(edge, 157, 319, 39, 31, 3, 1, 134)
+  block('#71c68c', 157, 352, 37, 5, 3, 1, 134)
+
+  // Smoked door, hinges, handle and lid.
+  block(glass, mid, 218, 357, 364, 5, 2, 173, 0.49)
+  for (const y of [86, 348]) block('#101619', 19, y, 19, 43, 15, 4, 179)
+  block(dark, 359, 218, 15, 76, 21, 5, 184)
+  for (const z of [-168, 148]) block(edge, mid, 449, 377, 5, 38, 2, z)
+  for (const x of [21, 368]) block(edge, x, 449, 30, 5, 282, 2, -10)
+  block('#69888f', mid, 454, 336, 5, 302, 2, -10, 0.36)
+  block(dark, mid, 455, 71, 6, 17, 3, 146)
+
+  // Small upper-left display and navigation pad.
+  block(dark, 70, 424, 112, 59, 22, 6, 182)
+  block('#95bfc4', 51, 424, 59, 38, 1, 0.5, 193.25)
+  for (const y of [433, 424, 415]) block(edge, 44, y, 33, 3, 1, 0, 194)
+  block('#778284', 103, 424, 30, 10, 2, 1, 193.5)
+  block('#778284', 103, 424, 10, 30, 2, 1, 193.5)
+  block('#56cf8c', 331, 425, 31, 5, 3, 1, 176)
+}
+
 // Model in a 1 × 1 × 1 bounding box with its base on y=0. All ornament
 // stays within that box. Build volumes describe empty space, not chassis.
 function model(item) {
@@ -135,7 +252,19 @@ function model(item) {
     )
   }
 
-  if (shape === 'printer') {
+  const parts = illustratedParts(item)
+  if (parts) {
+    for (const p of parts) {
+      const x = p.x - w / 2
+      if (p.round) cylinder(p.color, p.radius, p.h, p.y, x, p.z)
+      else {
+        const mesh = box(p.color, p.w, p.h, p.d, x, p.y, p.z, p.radius)
+        if (p.opacity < 1)
+          Object.assign(mesh.material, { transparent: true, opacity: p.opacity, depthWrite: false, roughness: 0.15 })
+      }
+    }
+    return group
+  } else if (shape === 'printer') {
     const volume = box(color, 1, 1, 1)
     Object.assign(volume.material, { transparent: true, opacity: 0.055, depthWrite: false })
     const edges = new T.LineSegments(new T.EdgesGeometry(volume.geometry), new T.LineBasicMaterial({ color }))
@@ -466,7 +595,12 @@ function gridPlane({ step, span, width }) {
   return plane
 }
 
-function contactShadow({ shape, dims: [w, d] }, offset) {
+function contactShadow({ id, shape, dims: [w, d] }, offset) {
+  if (id === 'desktop-arm') {
+    // Only the square foot touches the ground.
+    offset -= (w - d) / 2
+    w = d
+  }
   const ball = shape === 'sphere'
   const map = texture(256, 256, (ctx) => {
     ctx.filter = ball ? 'blur(22px)' : 'blur(9px)'
@@ -562,6 +696,27 @@ function planView(el, canvas, items, grid, mode) {
       const a = item.dims[0] * scale,
         b = item.dims[top ? 1 : 2] * scale
       const y = top ? mid : baseline - b / 2
+      const parts = illustratedParts(item)
+      if (parts) {
+        const near = (p) => (top ? p.y + p.h / 2 : p.z + p.d / 2)
+        ctx.save()
+        ctx.translate(x - a / 2, top ? mid : baseline)
+        ctx.scale(scale, scale)
+        for (const p of parts.sort((a, b) => near(a) - near(b))) {
+          ctx.globalAlpha = (mode === 'overlay' ? 0.52 : 1) * p.opacity
+          ctx.fillStyle = p.color
+          ctx.beginPath()
+          if (top && p.round) ctx.arc(p.x, p.z, p.radius, 0, tau)
+          else {
+            const v = top ? p.z : -p.y
+            const size = top ? p.d : p.h
+            ctx.roundRect(p.x - p.w / 2, v - size / 2, p.w, size, p.round ? 0 : p.radius)
+          }
+          ctx.fill()
+        }
+        ctx.restore()
+        return
+      }
       ctx.beginPath()
       const round = item.shape === 'sphere' || (top && item.shape === 'cylinder')
       if (round) ctx.ellipse(x, y, a / 2, b / 2, 0, 0, tau)
