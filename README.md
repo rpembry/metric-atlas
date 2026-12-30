@@ -12,6 +12,10 @@ Try [a Galaxy S26 Ultra next to a board](https://metric.synaptogenesis.dev/#comp
 
 **Add reference** and **My measurements** save in your current browser. The site and GitHub contributions are public. See the [runbook](RUNBOOK.md) for comparison links, new objects, optional public profiles, verification and recovery.
 
+## Ask an agent about scale
+
+[Set up the Metric Atlas MCP tools](RUNBOOK.md#compare-from-any-project-with-mcp) once. Ask “How big is it?” in any project. The agent can choose a familiar reference and open a temporary comparison such as [a 300 mm pivot-to-tool reach](https://metric.synaptogenesis.dev/#scale?ref=paper&axis=length&view=reach&pose=extended&v=300). The subject stays outside the catalog.
+
 ## Run locally
 
 Use Node.js 24 and npm from the repository root.

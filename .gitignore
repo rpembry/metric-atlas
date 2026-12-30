@@ -19,3 +19,6 @@
 !profiles/*.json
 !tests/
 !tests/*.js
+
+!mcp/
+!mcp/*.js
